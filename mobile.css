@@ -35,6 +35,15 @@ p, .notice, .project-message, .runner-note { line-height: 2; }
 .runner-actions { position: sticky; top: 0; z-index: 3; background: var(--panel); padding: 10px 0; border-block: 1px solid var(--line); }
 body[data-dark="1"] { background: #111827; color: #e7ecf5; }
 body[data-dark="1"] .side { background: #0d1424; }
+body:not([data-dark="1"]) .side { background: #ffffff !important; color: #17233a !important; border-left: 1px solid #e7ecf3; }
+body:not([data-dark="1"]) .side .brand { color: #17233a; }
+body:not([data-dark="1"]) .side .brand small, body:not([data-dark="1"]) .side .navlabel, body:not([data-dark="1"]) .side .sidefoot { color: #68758c; }
+body:not([data-dark="1"]) .side .nav button { color: #56647d; }
+body:not([data-dark="1"]) .side .nav button:hover, body:not([data-dark="1"]) .side .nav button.active { background: #eeefff; color: #4b42bb; }
+body:not([data-dark="1"]) .side .nav button.active { box-shadow: inset -3px 0 #6257e8; }
+body[data-dark="1"] .side { background: #0d1424 !important; color: #e9edff; }
+body[data-dark="1"] .side .nav button { color: #b6c4dc; }
+body[data-dark="1"] .side .nav button:hover, body[data-dark="1"] .side .nav button.active { background: #292e49; color: #ffffff; }
 body[data-dark="1"] .card, body[data-dark="1"] .runner-fields, body[data-dark="1"] .runner-results, body[data-dark="1"] .project-item { background: #1c2638; color: #e7ecf5; border-color: #3c4b62; }
 body[data-dark="1"] .field input, body[data-dark="1"] .field select, body[data-dark="1"] .field textarea, body[data-dark="1"] .rf input { background: #222e42; color: #edf2ff; border-color: #3c4b62; }
 body[data-dark="1"] h2, body[data-dark="1"] h3 { color: #f2f5ff; }
