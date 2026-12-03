@@ -72,3 +72,5 @@ body[data-dark="1"] .muted, body[data-dark="1"] .notice, body[data-dark="1"] .pr
 .category-filter-icon svg{width:20px;height:20px}
 body[data-dark="1"] .toolcard .ti.tool-icon,body[data-dark="1"] .category-filter-icon{background:#343b60;color:#d2ceff}
 @media(max-width:720px){.category-filter-wrap{flex:1 1 100%}}
+.nav .ico{display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px}
+.nav .ico svg{display:block;width:22px;height:22px}
