@@ -74,3 +74,4 @@ body[data-dark="1"] .toolcard .ti.tool-icon,body[data-dark="1"] .category-filter
 @media(max-width:720px){.category-filter-wrap{flex:1 1 100%}}
 .nav .ico{display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px}
 .nav .ico svg{display:block;width:22px;height:22px}
+body .toolcard p{font-size:15px;font-weight:700;line-height:1.9;color:#44536b}
