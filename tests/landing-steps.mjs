@@ -16,7 +16,7 @@ const elements = Object.fromEntries(ids.map(id => [id, {
   }
 }]));
 for (const id of ids) assert.match(html, new RegExp('id="' + id + '"'));
-assert.match(html, /landing-steps\.js\?v=0\.14\.45" defer/);
+assert.match(html, /landing-steps\.js\?v=0\.14\.46" defer/);
 const document = {getElementById: id => elements[id], createElement() {return {setAttribute() {}, appendChild() {}, scrollTop: 0};}, addEventListener(name, handler) {this[name] = handler;}, body:{classList:{add() {}}}};
 const location = {pathname:'/landing.html', search:'', hash:''};
 const history = {pushState(_state, _title, url) {location.hash = url.slice(url.indexOf('#'));}};
