@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  const steps = ['intro', 'features', 'how', 'plans'];
-  const labels = ['معرفی', 'امکانات', 'نحوه استفاده', 'اشتراک‌ها'];
+  const steps = ['intro', 'features', 'devices', 'how', 'plans', 'ready'];
+  const labels = ['معرفی', 'امکانات', 'دستگاه‌ها', 'نحوه استفاده', 'اشتراک‌ها', 'شروع'];
   const panels = steps.map(id => document.getElementById(id));
   const containers = panels.map(panel => panel?.querySelector('.container'));
   const navigation = document.getElementById('landingSteps');
