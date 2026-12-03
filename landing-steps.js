@@ -3,23 +3,25 @@
   const steps = ['intro', 'features', 'how', 'plans'];
   const labels = ['معرفی', 'امکانات', 'نحوه استفاده', 'اشتراک‌ها'];
   const panels = steps.map(id => document.getElementById(id));
+  const containers = panels.map(panel => panel?.querySelector('.container'));
   const navigation = document.getElementById('landingSteps');
   const previous = document.getElementById('landingPrevious');
   const next = document.getElementById('landingNext');
   const progress = document.getElementById('landingProgress');
   const ending = document.getElementById('landingEnding');
-  if (panels.some(panel => !panel) || !navigation || !previous || !next || !progress || !ending) return;
+  if (panels.some(panel => !panel) || containers.some(container => !container) || !navigation || !previous || !next || !progress || !ending) return;
 
   let current = 0;
   function show(index, updateHistory = false) {
     current = Math.max(0, Math.min(index, panels.length - 1));
     panels.forEach((panel, position) => { panel.hidden = position !== current; });
+    containers[current].appendChild(navigation);
     previous.hidden = current === 0;
     next.hidden = current === panels.length - 1;
     progress.textContent = 'مرحله ' + (current + 1).toLocaleString('fa-IR') + ' از ' + panels.length.toLocaleString('fa-IR') + ' · ' + labels[current];
     if (updateHistory) {
       history.pushState(null, '', location.pathname + location.search + '#' + steps[current]);
-      window.scrollTo(0, 0);
+      window.scrollTo({top:0, behavior:'instant'});
       const heading = panels[current].querySelector('h1, h2');
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({preventScroll:true}); }
     }
@@ -27,6 +29,10 @@
   function showHash() {
     const index = steps.indexOf(location.hash.slice(1));
     show(index < 0 ? 0 : index);
+  }
+  function restoreHash() {
+    showHash();
+    window.scrollTo({top:0, behavior:'instant'});
   }
   previous.addEventListener('click', () => show(current - 1, true));
   next.addEventListener('click', () => show(current + 1, true));
@@ -38,8 +44,8 @@
     event.preventDefault();
     show(index, true);
   });
-  window.addEventListener('popstate', showHash);
-  window.addEventListener('hashchange', showHash);
+  window.addEventListener('popstate', restoreHash);
+  window.addEventListener('hashchange', restoreHash);
   ending.hidden = true;
   navigation.hidden = false;
   document.body.classList.add('landing-guided');

@@ -9,26 +9,32 @@ const elements = Object.fromEntries(ids.map(id => [id, {
   hidden: false,
   handlers: {},
   addEventListener(name, handler) { this.handlers[name] = handler; },
-  querySelector() { return {setAttribute() {}, focus() {}}; }
+  querySelector(selector) {
+    if (selector === '.container') return {appendChild(child) { child.parentStep = id; }};
+    return {setAttribute() {}, focus() {}};
+  }
 }]));
 for (const id of ids) assert.match(html, new RegExp('id="' + id + '"'));
-assert.match(html, /landing-steps\.js\?v=0\.14\.43" defer/);
+assert.match(html, /landing-steps\.js\?v=0\.14\.44" defer/);
 const document = {getElementById: id => elements[id], addEventListener(name, handler) {this[name] = handler;}, body:{classList:{add() {}}}};
 const location = {pathname:'/landing.html', search:'', hash:''};
 const history = {pushState(_state, _title, url) {location.hash = url.slice(url.indexOf('#'));}};
 const window = {handlers:{}, addEventListener(name, handler) {this.handlers[name] = handler;}, scrollTo() {}};
 vm.runInNewContext(source, {document, location, history, window});
 assert.equal(elements.intro.hidden, false);
+assert.equal(elements.landingSteps.parentStep, 'intro');
 assert.equal(elements.plans.hidden, true);
 assert.equal(elements.landingPrevious.hidden, true);
 assert.equal(elements.landingEnding.hidden, true);
 elements.landingNext.handlers.click();
 assert.equal(elements.features.hidden, false);
+assert.equal(elements.landingSteps.parentStep, 'features');
 assert.equal(elements.intro.hidden, true);
 elements.landingNext.handlers.click();
 assert.equal(elements.how.hidden, false);
 elements.landingNext.handlers.click();
 assert.equal(elements.plans.hidden, false);
+assert.equal(elements.landingSteps.parentStep, 'plans');
 assert.equal(elements.landingNext.hidden, true);
 elements.landingPrevious.handlers.click();
 assert.equal(elements.how.hidden, false);
