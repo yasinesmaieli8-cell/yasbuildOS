@@ -9,3 +9,35 @@ assert.equal(normalizePhone('+98 912 345 6789'), '+989123456789');
 assert.equal(normalizePhone('123'), null);
 assert.equal(normalizeCode('۱۲۳۴۵۶'), '123456');
 assert.equal(normalizeCode('12345'), null);
+
+const data = new Map();
+const sessionStorage = {getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key)};
+const localStorage = {getItem: () => null, setItem() {}};
+function setup() {
+  const fields = {};
+  const field = selector => fields[selector] ||= {value:'', textContent:'', disabled:false, handlers:{}, addEventListener(event, callback) { this.handlers[event] = callback; }};
+  const section = {setAttribute() {}, querySelector: field};
+  const document = {createElement: () => section};
+  const host = {dataset:{authMode:'signup'}, prepend() {}};
+  let verified = null;
+  const client = {auth:{async signInWithOtp() { return {error:null}; }, async verifyOtp(payload) { verified = payload; return {error:null}; }}};
+  const sandbox = {document, sessionStorage, localStorage, setInterval() {}, Date};
+  vm.runInNewContext(fs.readFileSync(new URL('../phone-auth.js', import.meta.url), 'utf8'), sandbox);
+  sandbox.YasPhoneAuth.mount(client, host, true);
+  return {field, getVerified: () => verified};
+}
+const first = setup();
+first.field('#otpPhone').value = '۰۹۱۲۳۴۵۶۷۸۹';
+await first.field('#otpSend').handlers.click();
+assert.equal(data.get('yasbuildos.otp.sentPhone'), '+989123456789');
+const refreshed = setup();
+assert.equal(refreshed.field('#otpPhone').value, '+989123456789');
+refreshed.field('#otpPhone').value = '09120000000';
+refreshed.field('#otpCode').value = '123456';
+await refreshed.field('#otpVerify').handlers.click();
+assert.equal(refreshed.getVerified(), null);
+refreshed.field('#otpPhone').value = '09123456789';
+await refreshed.field('#otpVerify').handlers.click();
+assert.equal(refreshed.getVerified().phone, '+989123456789');
+assert.equal(data.has('yasbuildos.otp.sentPhone'), false);
+console.log('PASS SMS entry survives refresh and checks the requested phone');

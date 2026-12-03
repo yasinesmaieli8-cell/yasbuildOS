@@ -23,6 +23,12 @@
     phoneInput.dir = 'ltr'; codeInput.dir = 'ltr';
     const send = section.querySelector('#otpSend'), verify = section.querySelector('#otpVerify'), message = section.querySelector('#otpMessage');
     let pending = false, sentPhone = null;
+    const sentPhoneKey = 'yasbuildos.otp.sentPhone';
+    try { sentPhone = normalizePhone(sessionStorage.getItem(sentPhoneKey)); if (sentPhone) phoneInput.value = sentPhone; } catch (_) {}
+    function rememberPhone(phone) {
+      sentPhone = phone;
+      try { if (phone) sessionStorage.setItem(sentPhoneKey, phone); else sessionStorage.removeItem(sentPhoneKey); } catch (_) {}
+    }
     const timer = section.querySelector('#otpTimer');
     const timerKey = 'yasbuildos.otp.retryAfter';
     let retryAfter = 0;
@@ -33,7 +39,7 @@
       send.disabled = pending || seconds > 0;
     }
     updateTimer(); setInterval(updateTimer, 1000);
-    phoneInput.addEventListener('input', () => { sentPhone = null; codeInput.value = ''; });
+    phoneInput.addEventListener('input', () => { codeInput.value = ''; });
     async function run(operation) {
       if (pending) return;
       pending = true; send.disabled = true; verify.disabled = true;
@@ -44,12 +50,13 @@
       if (Date.now() < retryAfter) { updateTimer(); return; }
       const phone = normalizePhone(phoneInput.value);
       if (!phone) { message.textContent = 'شماره موبایل معتبر ایران وارد کنید.'; return; }
-      sentPhone = null;
+      rememberPhone(null);
       const {error} = await client.auth.signInWithOtp({phone, options:{shouldCreateUser:host.dataset.authMode !== 'login-sms'}});
       if (error) { if (normalizePhone(phoneInput.value) === phone) message.textContent = 'ارسال کد انجام نشد؛ شماره و وضعیت سرویس را بررسی کنید.'; return; }
       retryAfter = Date.now() + 120000; try { localStorage.setItem(timerKey, String(retryAfter)); } catch (_) {} updateTimer();
+      rememberPhone(phone);
       if (normalizePhone(phoneInput.value) !== phone) { message.textContent = 'کد به شماره قبلی ارسال شد. برای شماره جدید پس از پایان زمان دوباره درخواست کنید.'; return; }
-      sentPhone = phone; message.textContent = 'درخواست ثبت شد؛ دریافت پیامک ممکن است کمی زمان ببرد. اگر کد نرسید دوباره تلاش کنید.';
+      message.textContent = 'درخواست ثبت شد؛ دریافت پیامک ممکن است کمی زمان ببرد. اگر کد نرسید دوباره تلاش کنید.';
     }));
     verify.addEventListener('click', () => run(async () => {
       const phone = normalizePhone(phoneInput.value), token = normalizeCode(codeInput.value);
@@ -58,7 +65,7 @@
       const {error} = await client.auth.verifyOtp({phone, token, type:'sms'});
       codeInput.value = '';
       if (error) { message.textContent = 'کد نادرست یا منقضی است؛ دوباره تلاش کنید.'; return; }
-      sentPhone = null; message.textContent = 'ورود انجام شد.';
+      rememberPhone(null); message.textContent = 'ورود انجام شد.';
     }));
   }
   globalThis.YasPhoneAuth = {normalizePhone, normalizeCode, mount};

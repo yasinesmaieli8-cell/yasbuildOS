@@ -7,7 +7,7 @@ const el=id=>elements[id] ||= element(),document={getElementById:el,createElemen
 let authCallback,resolveSave,saveCount=0;
 const client={auth:{onAuthStateChange(fn){authCallback=fn}},from(){const q={mode:'read',select(){if(q.mode==='write')return new Promise(resolve=>{resolveSave=resolve});return q},eq(){return q},insert(){q.mode='write';saveCount++;return q},update(){q.mode='write';saveCount++;return q},order:async()=>({data:[],error:null}),then(resolve){resolve({data:[],error:null})}};return q}};
 const window={supabase:{createClient:()=>client},budgetInputs:{cloudProjectBudget:{get(){return null},set(){}}}};
-vm.runInNewContext(await readFile('cloud.js','utf8'),{document,window,location:{origin:'https://example.com',pathname:'/'},queueMicrotask,confirm:()=>true});
+vm.runInNewContext(await readFile('cloud.js','utf8'),{document,window,URLSearchParams,setTimeout:queueMicrotask,location:{origin:'https://example.com',pathname:'/'},queueMicrotask,confirm:()=>true});
 const user={user:{id:'one',email:'one@example.com'}},second={user:{id:'two',email:'two@example.com'}};
 authCallback('SIGNED_IN',user);await new Promise(resolve=>setImmediate(resolve));el('cloudProjectName').value='پروژه نخست';
 const submit=()=>el('cloudProjectForm').handlers.submit({preventDefault(){}});
