@@ -62,3 +62,13 @@ body[data-dark="1"] .muted, body[data-dark="1"] .notice, body[data-dark="1"] .pr
   .toolsbar input { flex-basis: 100%; }
   .toolsbar select { max-width: 100%; width: 100%; }
 }
+.toolcard .ti.tool-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#eeedff;color:#5145c7}
+.toolcard .ti.tool-icon svg{width:25px;height:25px}
+.toolcard .tool-category{display:inline-flex;align-items:center;gap:5px}
+.toolcard .tool-category svg{width:15px;height:15px;flex:none}
+.category-filter-wrap{position:relative;display:flex;align-items:center;flex:0 1 194px}
+.toolsbar .category-filter-wrap select{width:100%;padding-right:44px}
+.category-filter-icon{position:absolute;right:7px;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eeedff;color:#5145c7;pointer-events:none}
+.category-filter-icon svg{width:20px;height:20px}
+body[data-dark="1"] .toolcard .ti.tool-icon,body[data-dark="1"] .category-filter-icon{background:#343b60;color:#d2ceff}
+@media(max-width:720px){.category-filter-wrap{flex:1 1 100%}}
