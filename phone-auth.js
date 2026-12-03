@@ -20,6 +20,7 @@
     section.querySelector('p').textContent = host.dataset.authMode === 'signup' ? 'کد یک‌بارمصرف برای ساخت حساب به شماره شما پیامک می‌شود.' : 'کد یک‌بارمصرف به شماره حساب شما پیامک می‌شود.';
     host.prepend(section);
     const phoneInput = section.querySelector('#otpPhone'), codeInput = section.querySelector('#otpCode');
+    phoneInput.dir = 'ltr'; codeInput.dir = 'ltr';
     const send = section.querySelector('#otpSend'), verify = section.querySelector('#otpVerify'), message = section.querySelector('#otpMessage');
     let pending = false, sentPhone = null;
     const timer = section.querySelector('#otpTimer');
