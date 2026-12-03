@@ -11,11 +11,23 @@
   const ending = document.getElementById('landingEnding');
   if (panels.some(panel => !panel) || containers.some(container => !container) || !navigation || !previous || !next || !progress || !ending) return;
 
+  const contents = containers.map((container, index) => {
+    const content = document.createElement('div');
+    content.className = 'slide-content';
+    content.setAttribute('tabindex', '0');
+    content.setAttribute('role', 'region');
+    content.setAttribute('aria-label', labels[index]);
+    while (container.firstChild) content.appendChild(container.firstChild);
+    container.appendChild(content);
+    return content;
+  });
+
   let current = 0;
   function show(index, updateHistory = false) {
     current = Math.max(0, Math.min(index, panels.length - 1));
     panels.forEach((panel, position) => { panel.hidden = position !== current; });
     containers[current].appendChild(navigation);
+    contents[current].scrollTop = 0;
     previous.hidden = current === 0;
     next.hidden = current === panels.length - 1;
     progress.textContent = 'مرحله ' + (current + 1).toLocaleString('fa-IR') + ' از ' + panels.length.toLocaleString('fa-IR') + ' · ' + labels[current];
