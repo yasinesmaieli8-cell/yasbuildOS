@@ -1,0 +1,40 @@
+body .content p,
+body .content label,
+body .content small,
+body .content th,
+body .content td,
+body .content .cat,
+body .content .badge,
+body .content .runner-note,
+body .runner p,
+body .runner label,
+body .runner small,
+body .runner th,
+body .runner td {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+body .content .toolcard h3,
+body .content .project-item h3 {
+  font-size: 15px;
+}
+
+body .sidefoot,
+body .brand small,
+body .userchip small,
+body .crumb {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+body .content .project-empty,
+body .content .project-message,
+body .content .notice,
+body .content .toolcard p {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.8;
+}
