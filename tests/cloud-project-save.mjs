@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const elements={};
-function element(){return {value:'',type:'',textContent:'',hidden:false,disabled:false,validity:{valid:true},handlers:{},style:{},addEventListener(name,fn){this.handlers[name]=fn},setAttribute(){},focus(){},click(){},reset(){this.resetCount=(this.resetCount||0)+1},replaceChildren(){},appendChild(){},querySelector(){return element()},reportValidity(){return true}};}
+function element(){return {value:'',type:'',textContent:'',hidden:false,disabled:false,validity:{valid:true},handlers:{},style:{},addEventListener(name,fn){this.handlers[name]=fn},setAttribute(){},focus(){},click(){},reset(){this.resetCount=(this.resetCount||0)+1},replaceChildren(){},appendChild(){},append(){},prepend(){},insertBefore(){},querySelector(){return element()},reportValidity(){return true}};}
 const el=id=>elements[id] ||= element(),document={getElementById:el,createElement:element,querySelector:()=>element()};
 let authCallback,resolveSave,saveCount=0;
 const client={auth:{onAuthStateChange(fn){authCallback=fn}},from(){const q={mode:'read',select(){if(q.mode==='write')return new Promise(resolve=>{resolveSave=resolve});return q},eq(){return q},insert(){q.mode='write';saveCount++;return q},update(){q.mode='write';saveCount++;return q},order:async()=>({data:[],error:null}),then(resolve){resolve({data:[],error:null})}};return q}};

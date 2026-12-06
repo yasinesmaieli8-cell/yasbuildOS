@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const source = await readFile('cloud.js', 'utf8');
 function element() {
   return {children:[], handlers:{}, value:'', textContent:'', hidden:false, disabled:false, style:{}, validity:{valid:true},
-    appendChild(child){this.children.push(child)}, append(...children){this.children.push(...children)}, replaceChildren(){this.children=[]},
+    appendChild(child){this.children.push(child)}, append(...children){this.children.push(...children)}, prepend(child){this.children.unshift(child)}, insertBefore(child){this.children.push(child)}, replaceChildren(){this.children=[]},
     addEventListener(name,handler){this.handlers[name]=handler}, setAttribute(){}, reset(){}, focus(){}, reportValidity(){return true}};
 }
 async function setup() {

@@ -11,6 +11,32 @@
   const redirect = location.origin + location.pathname;
   let currentUser = null;
   let profileRequired = false;
+  let profileEditing = false;
+  const profileForm = el('cloudProfileForm');
+  function addProfileSelect(id, labelText, options) {
+    const field = document.createElement('div'); field.className = 'field';
+    const label = document.createElement('label'); label.htmlFor = id; label.textContent = labelText;
+    const select = document.createElement('select'); select.id = id;
+    for (const text of ['انتخاب نشده', ...options]) {
+      const option = document.createElement('option'); option.value = text === 'انتخاب نشده' ? '' : text; option.textContent = text; select.appendChild(option);
+    }
+    field.append(label, select); profileForm.insertBefore(field, el('profileSave'));
+    return select;
+  }
+  const profileOccupation = addProfileSelect('profileOccupation', 'شغل (اختیاری)', ['مهندس عمران', 'معمار', 'مهندس طراح', 'استادکار', 'پیمانکار', 'کارفرما', 'دانشجو', 'علاقه‌مند به حوزه ساختمان', 'سایر']);
+  const profilePurpose = addProfileSelect('profilePurpose', 'نوع استفاده (اختیاری)', ['محاسبات و ابزارهای مهندسی', 'مدیریت پروژه‌های ساختمانی', 'طراحی و معماری', 'فعالیت اجرایی و کارگاهی', 'استفاده آموزشی', 'سایر موارد']);
+  const profileEdit = document.createElement('button'); profileEdit.type = 'button'; profileEdit.className = 'btn secondary'; profileEdit.textContent = 'ویرایش اطلاعات حساب';
+  el('cloudSignedIn').prepend(profileEdit);
+  profileEdit.addEventListener('click', () => {
+    if (!currentUser) return;
+    profileEditing = true;
+    el('profileFirst').value = currentUser.user_metadata?.first_name || '';
+    el('profileLast').value = currentUser.user_metadata?.last_name || '';
+    el('profileEmail').value = currentUser.user_metadata?.contact_email || '';
+    profileOccupation.value = currentUser.user_metadata?.occupation || '';
+    profilePurpose.value = currentUser.user_metadata?.usage_purpose || '';
+    profileForm.hidden = false; el('profileFirst').focus();
+  });
   let onboardingPending = new URLSearchParams(location.search).get('view') === 'signup';
   let restoredUserId = null;
   const needsProfile = user => Boolean(user?.phone && !(user.user_metadata?.first_name && user.user_metadata?.last_name && user.user_metadata?.contact_email));
@@ -98,7 +124,7 @@
       currentUser=user;el('cloudEmailDisplay').textContent=user.email||user.phone||'';el('topname').textContent=user.email||user.phone||'کاربر';
       return;
     }
-    if ((currentUser?.id || null) !== (user?.id || null)) authRevision++;
+    if ((currentUser?.id || null) !== (user?.id || null)) { authRevision++; profileEditing = false; }
     currentUser = user;
     profileRequired = needsProfile(user);
     if (window.yasSignupGate?.isActive()) window.yasSignupGate.setStage(!user || profileRequired ? 'account' : onboardingPending ? 'plan' : 'open');
@@ -107,6 +133,8 @@
       el('profileFirst').value = user.user_metadata?.first_name || '';
       el('profileLast').value = user.user_metadata?.last_name || '';
       el('profileEmail').value = user.user_metadata?.contact_email || '';
+      profileOccupation.value = user.user_metadata?.occupation || '';
+      profilePurpose.value = user.user_metadata?.usage_purpose || '';
       document.querySelector('[data-tab="auth"]').click();
     }
     requestNumber++;
@@ -204,14 +232,17 @@
     const form = el('cloudProfileForm'); if (!form.reportValidity()) return;
     const first = el('profileFirst').value.trim(), last = el('profileLast').value.trim(), email = el('profileEmail').value.trim();
     if (!first || !last) { el('profileMessage').textContent = 'نام و نام خانوادگی را وارد کنید.'; return; }
-    const userId = currentUser?.id; if (!userId || !profileRequired) return;
+    const userId = currentUser?.id; if (!userId || (!profileRequired && !profileEditing)) return;
+    const wasEditing = profileEditing;
     el('profileSave').disabled = true; el('profileMessage').textContent = 'در حال ثبت اطلاعات…';
     try {
-      const {data, error} = await client.auth.updateUser({data:{first_name:first,last_name:last,contact_email:email}});
+      const {data, error} = await client.auth.updateUser({data:{first_name:first,last_name:last,contact_email:email,occupation:profileOccupation.value,usage_purpose:profilePurpose.value}});
       if (error || !data?.user || data.user.id !== userId || currentUser?.id !== userId) throw new Error('save failed');
+      profileEditing = false;
       renderUser(data.user);
-      el('profileMessage').textContent = '';
-      document.querySelector(onboardingPending ? '[data-tab="plans"]' : '[data-tab="dashboard"]').click();
+      profileForm.hidden = true;
+      if (wasEditing) message('اطلاعات حساب ذخیره شد.');
+      else { el('profileMessage').textContent = ''; document.querySelector(onboardingPending ? '[data-tab="plans"]' : '[data-tab="dashboard"]').click(); }
     } catch (_) { el('profileMessage').textContent = 'ثبت اطلاعات انجام نشد؛ اتصال را بررسی و دوباره تلاش کنید.'; }
     finally { el('profileSave').disabled = false; }
   });

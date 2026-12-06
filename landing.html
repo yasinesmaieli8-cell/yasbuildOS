@@ -126,6 +126,27 @@
       .landing-scroll .section:not(#landingEnding){padding:60px 0}
       .landing-scroll .section-head{margin-bottom:26px}
     }
+    .landing-scroll .nav{width:min(1100px,calc(100% - 48px));gap:20px}
+    .landing-scroll .navlinks{gap:22px}
+    .landing-scroll #intro{background:#f2f3f5!important}
+    .landing-scroll #intro>.container{min-height:0;display:grid;direction:rtl;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:clamp(40px,5vw,70px) 0}
+    .landing-scroll #intro>.container::after{content:"";display:block;min-height:320px;aspect-ratio:4/3;background:url('icons/construction-hero.png') center/cover;border-radius:8px}
+    .landing-scroll .eyebrow,.landing-scroll .kicker{display:none}
+    .landing-scroll #intro h1{font-size:clamp(32px,3.5vw,52px)}
+    .landing-scroll .section:not(#landingEnding){padding:clamp(42px,5vw,70px) 0}
+    .landing-scroll .section-head{margin-bottom:26px}
+    .landing-scroll .card,.landing-scroll .step{border-radius:10px;box-shadow:none;text-align:right}
+    .landing-scroll .card-icon,.landing-scroll .step-number{margin-inline:0}
+    .landing-scroll .plan-top{flex-direction:row;justify-content:flex-start;text-align:right;gap:12px}
+    .landing-scroll .plan-icon{margin:0}
+    .landing-scroll .plans .card.featured{box-shadow:none}
+    .plan-disabled{display:inline-flex;justify-content:center;align-items:center;min-height:44px;margin-top:auto;padding:8px 16px;border:1px solid #a7b4c2;border-radius:8px;background:#e6eaf0;color:#43566c;font:inherit;font-weight:bold;cursor:not-allowed}
+    @media(max-width:760px){
+      .landing-scroll .nav{width:calc(100% - 32px)}
+      .landing-scroll #intro>.container{min-height:0;display:flex;flex-direction:column;align-items:stretch;padding:32px 0;gap:24px}
+      .landing-scroll #intro>.container::after{min-height:0;aspect-ratio:16/10}
+      .landing-scroll .section:not(#landingEnding){padding:42px 0}
+    }
   </style>
 </head>
 <body class="landing-guided landing-scroll">
@@ -148,18 +169,18 @@
           <article class="card featured">
             <div class="plan-top"><div class="plan-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 11 10-8 10 8M5 9v11h14V9M9 20v-6h6v6M8 10h2M14 10h2"/></svg></div><div><span class="plan-label">پیشنهادی برای استفاده فردی</span><h3 class="plan-name">ویلای دوبلکس</h3></div></div>
             <div class="plan-price">۲۹۹٬۰۰۰ <small>تومان / ماه · فرضی</small></div><p class="plan-audience">طرح پیشنهادی اقتصادی برای فعالیت حرفه‌ای فردی.</p>
-            <ul class="plan-details"><li>طرح پولی پیشنهادی؛ جزئیات امکانات در حال بررسی</li><li>قیمت نمایش‌داده‌شده نمونه و قابل تغییر است</li></ul><div class="plan-availability">به‌زودی · خرید فعال نیست</div>
+            <ul class="plan-details"><li>طرح پولی پیشنهادی؛ جزئیات امکانات در حال بررسی</li><li>قیمت نمایش‌داده‌شده نمونه و قابل تغییر است</li></ul><button type="button" class="plan-disabled" disabled>به‌زودی در دسترس</button>
           </article>
           <article class="card">
             <div class="plan-top"><div class="plan-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V5l8-2v18M14 9h4v12M9 7h2M9 11h2M9 15h2M16 12h1M16 15h1"/></svg></div><div><span class="plan-label">پیشنهادی برای تیم‌ها</span><h3 class="plan-name">برج</h3></div></div>
             <div class="plan-price">۷۹۹٬۰۰۰ <small>تومان / ماه · فرضی</small></div><p class="plan-audience">طرح پیشنهادی کامل‌تر برای پروژه‌ها و کار تیمی.</p>
-            <ul class="plan-details"><li>طرح پولی پیشنهادی؛ جزئیات امکانات در حال بررسی</li><li>قیمت نمایش‌داده‌شده نمونه و قابل تغییر است</li></ul><div class="plan-availability">به‌زودی · خرید فعال نیست</div>
+            <ul class="plan-details"><li>طرح پولی پیشنهادی؛ جزئیات امکانات در حال بررسی</li><li>قیمت نمایش‌داده‌شده نمونه و قابل تغییر است</li></ul><button type="button" class="plan-disabled" disabled>به‌زودی در دسترس</button>
           </article>
         </div>
         <p class="plan-note plans-note">قیمت‌ها صرفاً فرضی‌اند و پلن‌های پولی هنوز قابل خرید یا فعال‌سازی نیستند. امکانات و سقف هر طرح پس از نهایی‌شدن اعلام می‌شود. اطلاعات محلی روی همین مرورگر ذخیره می‌شوند.</p>
       </div>
     </section>
-    <section class="section" id="ready"><div class="container"><div class="ready-content"><div class="ready-icon" aria-hidden="true">✓</div><h2>آماده شروع هستی؟</h2><p>وارد فضای کار شو و پروژه‌ات را برنامه‌ریزی کن.</p><div class="actions" style="justify-content:center"><a class="btn" href="app.html?view=signup">ورود / ثبت‌نام ←</a><a class="btn btn-secondary" href="app.html">مشاهده فضای کار</a></div></div></div></section>
+    <section class="section" id="ready"><div class="container"><div class="ready-content"><div class="ready-icon" aria-hidden="true">✓</div><h2>آماده شروع هستی؟</h2><p>وارد فضای کار شو و پروژه‌ات را برنامه‌ریزی کن.</p><div class="actions" style="justify-content:center"><a class="btn" href="app.html?view=signup">ورود / ثبت‌نام ←</a></div></div></div></section>
   </main>
   <footer class="foot"><div class="container"><strong dir="ltr">YasBuildOS</strong><span>همراه دیجیتال پروژه‌های ساختمانی</span><a href="privacy.html">حریم خصوصی</a><a href="app.html?view=login">ورود به حساب</a></div></footer>
 </body>

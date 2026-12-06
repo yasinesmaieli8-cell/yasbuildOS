@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const elements={};
-function element(){return {value:'',type:'',textContent:'',hidden:false,disabled:false,validity:{valid:true},handlers:{},style:{},addEventListener(name,fn){this.handlers[name]=fn},setAttribute(){},focus(){},click(){},reset(){this.resetCount=(this.resetCount||0)+1},replaceChildren(){},appendChild(){},querySelector(){return element()}};}
+function element(){return {value:'',type:'',textContent:'',hidden:false,disabled:false,validity:{valid:true},handlers:{},style:{},addEventListener(name,fn){this.handlers[name]=fn},setAttribute(){},focus(){},click(){},reset(){this.resetCount=(this.resetCount||0)+1},replaceChildren(){},appendChild(){},append(){},prepend(){},insertBefore(){},querySelector(){return element()}};}
 const el=id=>elements[id] ||=element();
 const document={getElementById:el,createElement:element,querySelector:()=>element()};
 let calls=[],resolveSignup,resolveChange,resolveLogout,rejectLogout,resolveReset,resolveOwner,resolveInsert,resolveEnrollment,resolveEnroll,insertCalls=0,deferReset=false,authCallback;
