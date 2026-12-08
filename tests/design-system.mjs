@@ -18,7 +18,7 @@ for (const [name, value] of Object.entries(colors)) {
   assert.ok(css.includes(`--${name}: ${value}`), `Official ${name} token is present`);
 }
 for (const page of [app, landing, privacy]) {
-  assert.match(page, /design-system\.css\?v=0\.14\.59/);
+  assert.match(page, /design-system\.css\?v=0\.14\.60/);
 }
 assert.match(css, /\.workspace-ui\[data-dark="1"\]/);
 assert.match(app, /document\.body\.dataset\.dark=dark\?'1':'0'/);
