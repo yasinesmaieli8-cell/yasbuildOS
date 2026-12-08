@@ -238,6 +238,38 @@
 .privacy-ui main { background: #fff; border: 1px solid var(--brand-sand); }
 .privacy-ui h1, .privacy-ui h2, .privacy-ui a { color: var(--brand-blue); }
 
+.workspace-ui #plans .workspace-plans { padding: clamp(20px, 3vw, 36px); }
+.workspace-ui #plans .workspace-plans-head { text-align: center; margin-bottom: 28px; }
+.workspace-ui #plans .workspace-plans-head h2 { font-size: clamp(22px, 2.3vw, 30px); margin: 0 0 8px; }
+.workspace-ui #plans .workspace-plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 18px; align-items: stretch; }
+.workspace-ui #plans .workspace-plan { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 24px; border: 1px solid var(--brand-sand); border-radius: 12px; }
+.workspace-ui #plans .workspace-plan.featured { border: 2px solid var(--brand-blue); }
+.workspace-ui #plans .workspace-plan-top { display: flex; align-items: center; gap: 14px; }
+.workspace-ui #plans .workspace-plan-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--brand-blue); color: var(--brand-cream); }
+.workspace-ui #plans .workspace-plan-icon svg { width: 29px; height: 29px; }
+.workspace-ui #plans .workspace-plan-label { font-size: 13px; font-weight: 600; color: var(--brand-stone); }
+.workspace-ui #plans .workspace-plan h3 { margin: 2px 0 0; font-size: 21px; }
+.workspace-ui #plans .workspace-plan-price { font-size: 22px; font-weight: bold; }
+.workspace-ui #plans .workspace-plan-price small { font-size: 14px; color: var(--muted); }
+.workspace-ui #plans .workspace-plan p { margin: 0; font-size: 14px; }
+.workspace-ui #plans .workspace-plan-details { list-style: none; padding: 0; margin: 0 0 auto; display: grid; gap: 8px; font-size: 14px; line-height: 1.8; }
+.workspace-ui #plans .workspace-plan-details li { display: flex; gap: 8px; }
+.workspace-ui #plans .workspace-plan-details li::before { content: "✓"; color: var(--brand-stone); font-weight: bold; }
+.workspace-ui #plans .workspace-plan .btn { min-height: 44px; width: 100%; }
+.workspace-ui #plans .workspace-plan .btn:disabled { background: var(--brand-cream); color: var(--brand-stone); cursor: not-allowed; opacity: 1; }
+.workspace-ui #plans .workspace-plans-note { text-align: center; margin-top: 20px; }
+.workspace-ui[data-dark="1"] #plans .workspace-plan.featured { border-color: var(--brand-sand); }
+.workspace-ui[data-dark="1"] #plans .workspace-plan-label,
+.workspace-ui[data-dark="1"] #plans .workspace-plan-details li::before { color: var(--brand-cream); }
+.workspace-ui[data-dark="1"] #plans .workspace-plan-icon { background: var(--brand-cream); color: var(--brand-blue); }
+@media (max-width: 850px) {
+  .workspace-ui #plans .workspace-plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 600px) {
+  .workspace-ui #plans .workspace-plans-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .workspace-ui #plans .workspace-plan { padding: 20px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workspace-ui *, .landing-scroll * { transition: none; scroll-behavior: auto; }
 }
