@@ -1,0 +1,243 @@
+:root {
+  --brand-black: #0A0908;
+  --brand-blue: #22333B;
+  --brand-cream: #EAE0D5;
+  --brand-sand: #C6AC8F;
+  --brand-stone: #5E503F;
+}
+
+:where(.workspace-ui, .landing-scroll, .privacy-ui) :focus-visible {
+  outline: 3px solid var(--brand-stone);
+  outline-offset: 3px;
+}
+
+.workspace-ui {
+  --bg: #EAE0D5;
+  --panel: #fff;
+  --ink: #0A0908;
+  --muted: #5E503F;
+  --line: #C6AC8F;
+  --pri: #22333B;
+  --soft: #EAE0D5;
+  --shadow: 0 8px 24px #0a09080d;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.workspace-ui .side,
+.workspace-ui:not([data-dark="1"]) .side,
+.workspace-ui[data-dark="1"] .side {
+  background: var(--brand-blue) !important;
+  color: var(--brand-cream) !important;
+  border-color: var(--brand-stone);
+}
+
+.workspace-ui .side .brand,
+.workspace-ui:not([data-dark="1"]) .side .brand,
+.workspace-ui .side .brand small,
+.workspace-ui:not([data-dark="1"]) .side .brand small,
+.workspace-ui .side .navlabel,
+.workspace-ui:not([data-dark="1"]) .side .navlabel,
+.workspace-ui .side .sidefoot,
+.workspace-ui:not([data-dark="1"]) .side .sidefoot,
+.workspace-ui .side .nav button,
+.workspace-ui:not([data-dark="1"]) .side .nav button,
+.workspace-ui[data-dark="1"] .side .nav button {
+  color: var(--brand-cream);
+}
+
+.workspace-ui .side .nav button:hover,
+.workspace-ui .side .nav button.active,
+.workspace-ui:not([data-dark="1"]) .side .nav button:hover,
+.workspace-ui:not([data-dark="1"]) .side .nav button.active,
+.workspace-ui[data-dark="1"] .side .nav button:hover,
+.workspace-ui[data-dark="1"] .side .nav button.active {
+  background: var(--brand-stone);
+  color: #fff;
+  box-shadow: inset -3px 0 var(--brand-sand);
+}
+
+.workspace-ui .sidefoot { border-color: var(--brand-sand); }
+.workspace-ui .top { background: #fff !important; border-color: var(--line); }
+.workspace-ui .card,
+.workspace-ui .toolcard,
+.workspace-ui .runner,
+.workspace-ui .runner-head,
+.workspace-ui .result-card,
+.workspace-ui .project-item {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.workspace-ui .toolcard:hover { border-color: var(--brand-stone); transform: none; }
+.workspace-ui .btn,
+.workspace-ui .btn.dark { background: var(--brand-blue); color: #fff; }
+.workspace-ui .btn:hover { background: var(--brand-black); }
+.workspace-ui .btn.secondary,
+.workspace-ui .iconbtn {
+  background: var(--brand-cream);
+  color: var(--brand-black);
+  border-color: var(--brand-sand);
+}
+.workspace-ui .avatar,
+.workspace-ui .staticon,
+.workspace-ui .cat,
+.workspace-ui .formula {
+  background: var(--brand-cream);
+  color: var(--brand-blue);
+}
+.workspace-ui .field label,
+.workspace-ui .rf label,
+.workspace-ui .notice,
+.workspace-ui .toolcard p { color: var(--muted); }
+.workspace-ui .field input,
+.workspace-ui .field select,
+.workspace-ui .field textarea,
+.workspace-ui .rf input,
+.workspace-ui .rf select,
+.workspace-ui .toolsbar input,
+.workspace-ui .toolsbar select,
+.workspace-ui .adminbar input,
+.workspace-ui .project-item input {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.workspace-ui input::placeholder,
+.workspace-ui textarea::placeholder { color: var(--muted); opacity: 1; }
+.workspace-ui input:focus,
+.workspace-ui select:focus,
+.workspace-ui textarea:focus { border-color: var(--brand-stone); box-shadow: 0 0 0 2px var(--brand-sand); }
+.workspace-ui .metric,
+.workspace-ui th,
+.workspace-ui .drawing { background: var(--brand-cream); color: var(--ink); }
+.workspace-ui .drawing { background-image: none; }
+.workspace-ui .toast { background: var(--brand-blue); color: #fff; }
+.workspace-ui .runner-backdrop { background: #0a0908cc; }
+
+.workspace-ui[data-dark="1"] {
+  --bg: #0A0908;
+  --panel: #22333B;
+  --ink: #fff;
+  --muted: #EAE0D5;
+  --line: #5E503F;
+  --soft: #5E503F;
+  --pri: #C6AC8F;
+  background: var(--bg);
+  color: var(--ink);
+}
+.workspace-ui[data-dark="1"] .top { background: var(--brand-blue) !important; color: #fff; }
+.workspace-ui[data-dark="1"] .card,
+.workspace-ui[data-dark="1"] .toolcard,
+.workspace-ui[data-dark="1"] .runner-fields,
+.workspace-ui[data-dark="1"] .runner-results,
+.workspace-ui[data-dark="1"] .project-item,
+.workspace-ui[data-dark="1"] .field input,
+.workspace-ui[data-dark="1"] .field select,
+.workspace-ui[data-dark="1"] .field textarea,
+.workspace-ui[data-dark="1"] .rf input,
+.workspace-ui[data-dark="1"] .rf select,
+.workspace-ui[data-dark="1"] .toolsbar input,
+.workspace-ui[data-dark="1"] .toolsbar select,
+.workspace-ui[data-dark="1"] .metric,
+.workspace-ui[data-dark="1"] th,
+.workspace-ui[data-dark="1"] .drawing {
+  background: var(--brand-blue);
+  color: #fff;
+  border-color: var(--brand-stone);
+}
+.workspace-ui[data-dark="1"] .muted,
+.workspace-ui[data-dark="1"] .notice,
+.workspace-ui[data-dark="1"] .project-message:not(.error),
+.workspace-ui[data-dark="1"] .toolcard p,
+.workspace-ui[data-dark="1"] .field label,
+.workspace-ui[data-dark="1"] th,
+.workspace-ui[data-dark="1"] input::placeholder { color: var(--brand-cream); }
+.workspace-ui[data-dark="1"] .btn,
+.workspace-ui[data-dark="1"] .btn.secondary,
+.workspace-ui[data-dark="1"] .iconbtn,
+.workspace-ui[data-dark="1"] .cat,
+.workspace-ui[data-dark="1"] .formula,
+.workspace-ui[data-dark="1"] .avatar,
+.workspace-ui[data-dark="1"] .staticon {
+  background: var(--brand-cream);
+  color: var(--brand-black);
+}
+.workspace-ui[data-dark="1"] .btn:hover { background: var(--brand-sand); }
+.workspace-ui[data-dark="1"] :focus-visible { outline-color: var(--brand-sand); }
+
+.landing-scroll {
+  --ink: #0A0908;
+  --muted: #5E503F;
+  --navy: #22333B;
+  --line: #C6AC8F;
+  background: var(--brand-cream);
+  color: var(--brand-black);
+}
+.landing-scroll .top,
+.landing-scroll .foot { background: var(--brand-blue); color: var(--brand-cream); }
+.landing-scroll .brand,
+.landing-scroll .navlinks,
+.landing-scroll .foot a { color: var(--brand-cream); }
+.landing-scroll #intro,
+.landing-scroll .section:not(#landingEnding),
+.landing-scroll .section:nth-of-type(even),
+.landing-scroll #how {
+  background: var(--brand-cream) !important;
+  color: var(--brand-black);
+}
+.landing-scroll #intro h1,
+.landing-scroll #intro h1 span,
+.landing-scroll .section h2,
+.landing-scroll .card h3,
+.landing-scroll .step h3 { color: var(--brand-blue); }
+.landing-scroll .hero-copy,
+.landing-scroll .hero-note,
+.landing-scroll .section-head p,
+.landing-scroll .card p,
+.landing-scroll .step p,
+.landing-scroll #how .step p,
+.landing-scroll .plan-note,
+.landing-scroll .ready-content p { color: var(--brand-stone); }
+.landing-scroll .hero-note a,
+.landing-scroll .plans .card a.plan-guest { color: var(--brand-blue) !important; }
+.landing-scroll .btn,
+.landing-scroll .ready-content .btn-secondary {
+  background: var(--brand-blue);
+  color: #fff;
+  border-radius: 10px;
+}
+.landing-scroll .btn:hover,
+.landing-scroll .ready-content .btn-secondary:hover { background: var(--brand-black); }
+.landing-scroll .card,
+.landing-scroll .step,
+.landing-scroll #how .step {
+  background: #fff;
+  color: var(--brand-black);
+  border: 1px solid var(--brand-sand);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0a09080d;
+}
+.landing-scroll .plans .card.featured { border: 2px solid var(--brand-blue); }
+.landing-scroll .card-icon,
+.landing-scroll .plan-icon,
+.landing-scroll #how .step-number,
+.landing-scroll .ready-icon {
+  background: var(--brand-blue);
+  color: var(--brand-cream);
+}
+.landing-scroll #how .step-illustration { stroke: var(--brand-stone); }
+.landing-scroll #how .step:not(:last-child)::after,
+.landing-scroll .plan-label { color: var(--brand-stone); }
+.landing-scroll .plan-disabled { background: var(--brand-cream); color: var(--brand-stone); border-color: var(--brand-sand); }
+.landing-scroll .device-laptop,
+.landing-scroll .device-phone { border-color: var(--brand-blue); background: #fff; color: var(--brand-blue); }
+.landing-scroll .device-screen { background: var(--brand-blue); color: #fff; }
+
+.privacy-ui { background: var(--brand-cream); color: var(--brand-black); }
+.privacy-ui main { background: #fff; border: 1px solid var(--brand-sand); }
+.privacy-ui h1, .privacy-ui h2, .privacy-ui a { color: var(--brand-blue); }
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-ui *, .landing-scroll * { transition: none; scroll-behavior: auto; }
+}
