@@ -10,7 +10,7 @@
     sideFooter.appendChild(landingLink);
   }
   const version = document.querySelector('.brand small');
-  if (version) version.textContent = 'WORKSPACE · v0.14.60';
+  if (version) version.textContent = 'WORKSPACE · v0.14.61';
 
   document.querySelector('.authwrap')?.remove();
   const avatar = document.querySelector('.avatar');
@@ -51,6 +51,8 @@
     switchMode.style.cssText = 'display:block;margin-top:12px';
     function setMode(mode) {
       signedOut.dataset.authMode = mode;
+      const profile = document.getElementById('cloudProfileForm');
+      if (profile && !window.yasCloud?.isSignedIn?.()) profile.hidden = mode !== 'signup';
       phoneLogin?.toggleAttribute('data-auth-hidden', mode === 'signup');
       emailLogin.toggleAttribute('data-auth-hidden', mode === 'signup');
       codeLogin.toggleAttribute('data-auth-hidden', mode === 'signup');

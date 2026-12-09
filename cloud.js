@@ -20,11 +20,24 @@
     for (const text of ['انتخاب نشده', ...options]) {
       const option = document.createElement('option'); option.value = text === 'انتخاب نشده' ? '' : text; option.textContent = text; select.appendChild(option);
     }
-    field.append(label, select); profileForm.insertBefore(field, el('profileSave'));
+    field.append(label, select); profileForm.insertBefore(field, el('profileOccupationOtherField'));
     return select;
   }
-  const profileOccupation = addProfileSelect('profileOccupation', 'شغل (اختیاری)', ['مهندس عمران', 'معمار', 'مهندس طراح', 'استادکار', 'پیمانکار', 'کارفرما', 'دانشجو', 'علاقه‌مند به حوزه ساختمان', 'سایر']);
+  const profileOccupation = addProfileSelect('profileOccupation', 'شغل یا حوزه فعالیت', ['مهندس عمران', 'مهندس معماری', 'استادکار', 'کارگر ساختمانی', 'پیمانکار', 'کارفرما', 'دانشجوی معماری و عمران', 'طراح و نقشه‌کش', 'معمار', 'مهندس طراح', 'دانشجو', 'علاقه‌مند به حوزه ساختمان', 'سایر']);
+  profileOccupation.required = true;
+  const profileOccupationOther = el('profileOccupationOther');
+  profileOccupation.addEventListener('change', () => {
+    el('profileOccupationOtherField').hidden = profileOccupation.value !== 'سایر';
+    profileOccupationOther.required = profileOccupation.value === 'سایر';
+  });
   const profilePurpose = addProfileSelect('profilePurpose', 'نوع استفاده (اختیاری)', ['محاسبات و ابزارهای مهندسی', 'مدیریت پروژه‌های ساختمانی', 'طراحی و معماری', 'فعالیت اجرایی و کارگاهی', 'استفاده آموزشی', 'سایر موارد']);
+  function restoreOccupation(value) {
+    profileOccupation.value = value || '';
+    if (value && !profileOccupation.value) { profileOccupation.value = 'سایر'; profileOccupationOther.value = value; }
+    else profileOccupationOther.value = '';
+    el('profileOccupationOtherField').hidden = profileOccupation.value !== 'سایر';
+    profileOccupationOther.required = profileOccupation.value === 'سایر';
+  }
   const profileEdit = document.createElement('button'); profileEdit.type = 'button'; profileEdit.className = 'btn secondary'; profileEdit.textContent = 'ویرایش اطلاعات حساب';
   el('cloudSignedIn').prepend(profileEdit);
   profileEdit.addEventListener('click', () => {
@@ -33,7 +46,7 @@
     el('profileFirst').value = currentUser.user_metadata?.first_name || '';
     el('profileLast').value = currentUser.user_metadata?.last_name || '';
     el('profileEmail').value = currentUser.user_metadata?.contact_email || '';
-    profileOccupation.value = currentUser.user_metadata?.occupation || '';
+    restoreOccupation(currentUser.user_metadata?.occupation);
     profilePurpose.value = currentUser.user_metadata?.usage_purpose || '';
     profileForm.hidden = false; el('profileFirst').focus();
   });
@@ -57,6 +70,7 @@
     isSignedIn() { return Boolean(currentUser && !profileRequired); },
     setAuthMode(mode) {
       onboardingPending = mode === 'signup';
+      if (!currentUser) profileForm.hidden = !onboardingPending;
       if (onboardingPending) window.yasSignupGate?.setStage('account');
       const params = new URLSearchParams(location.search); params.set('view', onboardingPending ? 'signup' : 'login');
       history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash);
@@ -124,21 +138,27 @@
       currentUser=user;el('cloudEmailDisplay').textContent=user.email||user.phone||'';el('topname').textContent=user.email||user.phone||'کاربر';
       return;
     }
+    if (currentUser && !user) {
+      for (const id of ['profileFirst', 'profileLast', 'profileEmail', 'profilePassword', 'profileOccupationOther']) el(id).value = '';
+      profileOccupation.value = ''; profilePurpose.value = '';
+      el('profileOccupationOtherField').hidden = true; profileOccupationOther.required = false;
+    }
     if ((currentUser?.id || null) !== (user?.id || null)) { authRevision++; profileEditing = false; }
     currentUser = user;
     profileRequired = needsProfile(user);
     if (window.yasSignupGate?.isActive()) window.yasSignupGate.setStage(!user || profileRequired ? 'account' : onboardingPending ? 'plan' : 'open');
-    el('cloudProfileForm').hidden = !profileRequired;
+    el('cloudProfileForm').hidden = !profileRequired && !(onboardingPending && !user);
     if (profileRequired) {
-      el('profileFirst').value = user.user_metadata?.first_name || '';
-      el('profileLast').value = user.user_metadata?.last_name || '';
-      el('profileEmail').value = user.user_metadata?.contact_email || '';
-      profileOccupation.value = user.user_metadata?.occupation || '';
+      el('profileFirst').value = user.user_metadata?.first_name || el('profileFirst').value;
+      el('profileLast').value = user.user_metadata?.last_name || el('profileLast').value;
+      el('profileEmail').value = user.user_metadata?.contact_email || el('profileEmail').value;
+      if (user.user_metadata?.occupation) restoreOccupation(user.user_metadata.occupation);
       profilePurpose.value = user.user_metadata?.usage_purpose || '';
       document.querySelector('[data-tab="auth"]').click();
     }
     requestNumber++;
     el('cloudSignedOut').hidden = Boolean(user);
+    el('profileLogout').hidden = !user;
     el('cloudSignedIn').hidden = !user || profileRequired;
     el('phoneSetPassword').hidden = !user?.phone;
     el('cloudEmailDisplay').textContent = user ? (user.email || user.phone || '') : '';
@@ -227,18 +247,34 @@
     finally { passwordChangePending=false;el('phoneSetPasswordButton').disabled=false; }
   });
   el('profileLogout').addEventListener('click', () => el('cloudLogout').click());
+  el('profilePasswordToggle').addEventListener('click', () => {
+    const input = el('profilePassword');
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    el('profilePasswordToggle').textContent = visible ? 'پنهان کردن رمز' : 'نمایش رمز';
+    el('profilePasswordToggle').setAttribute('aria-pressed', String(visible));
+  });
   el('cloudProfileForm').addEventListener('submit', async event => {
     event.preventDefault();
     const form = el('cloudProfileForm'); if (!form.reportValidity()) return;
     const first = el('profileFirst').value.trim(), last = el('profileLast').value.trim(), email = el('profileEmail').value.trim();
     if (!first || !last) { el('profileMessage').textContent = 'نام و نام خانوادگی را وارد کنید.'; return; }
-    const userId = currentUser?.id; if (!userId || (!profileRequired && !profileEditing)) return;
+    const userId = currentUser?.id;
+    if (!userId) { el('profileMessage').textContent = 'ابتدا شماره موبایل را با کد پیامکی تأیید کنید.'; return; }
+    if (!profileRequired && !profileEditing) return;
+    const password = el('profilePassword').value;
+    if (password && password.length < 8) { el('profileMessage').textContent = 'رمز عبور باید حداقل ۸ نویسه باشد.'; return; }
+    const occupation = profileOccupation.value === 'سایر' ? profileOccupationOther.value.trim() : profileOccupation.value;
+    if (profileOccupation.value === 'سایر' && !occupation) { el('profileMessage').textContent = 'عنوان شغلی خود را وارد کنید.'; return; }
     const wasEditing = profileEditing;
     el('profileSave').disabled = true; el('profileMessage').textContent = 'در حال ثبت اطلاعات…';
     try {
-      const {data, error} = await client.auth.updateUser({data:{first_name:first,last_name:last,contact_email:email,occupation:profileOccupation.value,usage_purpose:profilePurpose.value}});
+      const attributes = {data:{first_name:first,last_name:last,contact_email:email,occupation,usage_purpose:profilePurpose.value}};
+      if (password) attributes.password = password;
+      const {data, error} = await client.auth.updateUser(attributes);
       if (error || !data?.user || data.user.id !== userId || currentUser?.id !== userId) throw new Error('save failed');
       profileEditing = false;
+      if (el('profilePassword').value === password) el('profilePassword').value = '';
       renderUser(data.user);
       profileForm.hidden = true;
       if (wasEditing) message('اطلاعات حساب ذخیره شد.');
