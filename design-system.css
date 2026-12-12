@@ -1,47 +1,46 @@
 :root {
-  --iron-black: #171614;
-  --graphite: #2B2A27;
-  --dark-walnut: #4A4036;
-  --oxide-brown: #794B37;
-  --burnt-rust: #A85E3B;
-  --aged-brass: #B18A55;
-  --limestone: #E2D3BF;
-  --neutral-white: #fff;
-  --brand-black: var(--iron-black);
-  --brand-blue: var(--graphite);
+  --basalt: #151D24;
+  --deep-slate: #263640;
+  --steel-blue: #526F7D;
+  --mist: #A7B9BF;
+  --copper: #C47C52;
+  --limestone: #F1EEE7;
+  --neutral-white: var(--limestone);
+  --brand-black: var(--basalt);
+  --brand-blue: var(--deep-slate);
   --brand-cream: var(--limestone);
-  --brand-sand: var(--aged-brass);
-  --brand-stone: var(--dark-walnut);
+  --brand-sand: var(--mist);
+  --brand-stone: var(--steel-blue);
 }
 
 .workspace-ui, .landing-scroll, .privacy-ui {
   color-scheme: light;
   --surface-base: var(--limestone);
-  --surface-secondary: #f4eee6;
+  --surface-secondary: var(--mist);
   --surface-elevated: var(--neutral-white);
-  --surface-sidebar: var(--graphite);
-  --surface-nav: var(--neutral-white);
-  --text-primary: var(--iron-black);
-  --text-secondary: var(--dark-walnut);
-  --text-muted: var(--dark-walnut);
-  --accent-primary: var(--oxide-brown);
-  --accent-secondary: var(--aged-brass);
-  --border-default: var(--aged-brass);
+  --surface-sidebar: var(--deep-slate);
+  --surface-nav: var(--limestone);
+  --text-primary: var(--basalt);
+  --text-secondary: var(--deep-slate);
+  --text-muted: var(--deep-slate);
+  --accent-primary: var(--copper);
+  --accent-secondary: var(--steel-blue);
+  --border-default: var(--mist);
   --divider: var(--limestone);
   --input-background: var(--neutral-white);
-  --input-border: var(--dark-walnut);
-  --button-primary-bg: var(--oxide-brown);
-  --button-primary-text: var(--neutral-white);
-  --button-primary-hover: var(--dark-walnut);
-  --button-primary-active: var(--iron-black);
-  --button-secondary-bg: var(--limestone);
-  --button-secondary-text: var(--iron-black);
-  --button-secondary-hover: #d6c2a8;
-  --button-outline: var(--oxide-brown);
-  --button-ghost-hover: var(--limestone);
-  --button-disabled-bg: #ded8d0;
-  --button-disabled-text: #4b4640;
-  --focus-ring: var(--oxide-brown);
+  --input-border: var(--steel-blue);
+  --button-primary-bg: var(--copper);
+  --button-primary-text: var(--basalt);
+  --button-primary-hover: var(--mist);
+  --button-primary-active: var(--limestone);
+  --button-secondary-bg: var(--steel-blue);
+  --button-secondary-text: var(--limestone);
+  --button-secondary-hover: var(--deep-slate);
+  --button-outline: var(--steel-blue);
+  --button-ghost-hover: var(--mist);
+  --button-disabled-bg: var(--mist);
+  --button-disabled-text: var(--deep-slate);
+  --focus-ring: var(--steel-blue);
   --success-bg: #e4f1e8;
   --success-text: #17482a;
   --warning-bg: #fbefcf;
@@ -52,9 +51,9 @@
   --danger-hover: #602d29;
   --info-bg: #e7eef1;
   --info-text: #244451;
-  --diagram-line: var(--oxide-brown);
+  --diagram-line: var(--steel-blue);
   --diagram-text: var(--text-secondary);
-  --diagram-grid: var(--aged-brass);
+  --diagram-grid: var(--mist);
   --bg: var(--surface-base);
   --panel: var(--surface-elevated);
   --ink: var(--text-primary);
@@ -62,37 +61,37 @@
   --line: var(--border-default);
   --pri: var(--accent-primary);
   --soft: var(--surface-secondary);
-  --shadow: 0 8px 24px #17161412;
+  --shadow: 0 8px 24px #151d2412;
   background: var(--surface-base);
   color: var(--text-primary);
 }
 
 .workspace-ui[data-dark="1"] {
   color-scheme: dark;
-  --surface-base: var(--iron-black);
-  --surface-secondary: var(--graphite);
-  --surface-elevated: var(--graphite);
-  --surface-sidebar: var(--iron-black);
-  --surface-nav: var(--graphite);
-  --text-primary: #fff;
-  --text-secondary: var(--limestone);
-  --text-muted: var(--limestone);
-  --accent-secondary: var(--aged-brass);
-  --border-default: var(--aged-brass);
-  --divider: var(--dark-walnut);
-  --input-background: var(--iron-black);
-  --input-border: var(--aged-brass);
-  --button-primary-bg: var(--burnt-rust);
-  --button-primary-hover: var(--oxide-brown);
-  --button-primary-active: var(--dark-walnut);
-  --button-secondary-bg: var(--dark-walnut);
-  --button-secondary-text: #fff;
-  --button-secondary-hover: var(--oxide-brown);
-  --button-outline: var(--limestone);
-  --button-ghost-hover: var(--dark-walnut);
-  --button-disabled-bg: var(--dark-walnut);
-  --button-disabled-text: var(--limestone);
-  --focus-ring: var(--aged-brass);
+  --surface-base: var(--basalt);
+  --surface-secondary: var(--basalt);
+  --surface-elevated: var(--deep-slate);
+  --surface-sidebar: var(--basalt);
+  --surface-nav: var(--deep-slate);
+  --text-primary: var(--limestone);
+  --text-secondary: var(--mist);
+  --text-muted: var(--mist);
+  --accent-secondary: var(--steel-blue);
+  --border-default: var(--steel-blue);
+  --divider: var(--steel-blue);
+  --input-background: var(--basalt);
+  --input-border: var(--mist);
+  --button-primary-bg: var(--copper);
+  --button-primary-hover: var(--mist);
+  --button-primary-active: var(--limestone);
+  --button-secondary-bg: var(--steel-blue);
+  --button-secondary-text: var(--limestone);
+  --button-secondary-hover: var(--basalt);
+  --button-outline: var(--mist);
+  --button-ghost-hover: var(--steel-blue);
+  --button-disabled-bg: var(--deep-slate);
+  --button-disabled-text: var(--mist);
+  --focus-ring: var(--mist);
   --success-bg: #173c29;
   --success-text: #d6f1df;
   --warning-bg: #533d17;
@@ -102,7 +101,7 @@
   --info-bg: #263f48;
   --info-text: #e1f2f5;
   --diagram-line: var(--limestone);
-  --diagram-grid: var(--aged-brass);
+  --diagram-grid: var(--steel-blue);
   --bg: var(--surface-base);
   --panel: var(--surface-elevated);
   --ink: var(--text-primary);
@@ -138,14 +137,14 @@
 .workspace-ui[data-dark="1"] .side .nav button { color: var(--limestone); }
 .workspace-ui .side .nav button { background: transparent; min-height: 44px; }
 .workspace-ui:not([data-dark="1"]) .side .nav button:hover,
-.workspace-ui[data-dark="1"] .side .nav button:hover { background: var(--dark-walnut); color: #fff; }
+.workspace-ui[data-dark="1"] .side .nav button:hover { background: var(--steel-blue); color: var(--limestone); }
 .workspace-ui:not([data-dark="1"]) .side .nav button.active,
 .workspace-ui[data-dark="1"] .side .nav button.active {
-  background: var(--oxide-brown);
-  color: #fff;
-  box-shadow: inset -4px 0 var(--aged-brass);
+  background: var(--copper);
+  color: var(--basalt);
+  box-shadow: inset -4px 0 var(--mist);
 }
-.workspace-ui .sidefoot { border-color: var(--aged-brass); }
+.workspace-ui .sidefoot { border-color: var(--steel-blue); }
 .workspace-ui.workspace-ui .top,
 .workspace-ui[data-dark="1"] .top {
   background: var(--surface-nav) !important;
@@ -221,7 +220,7 @@
 }
 .workspace-ui :is(th, td) { border-color: var(--divider); }
 .workspace-ui .toast { background: var(--surface-sidebar); color: var(--limestone); }
-.workspace-ui .runner-backdrop { background: #171614cc; }
+.workspace-ui .runner-backdrop { background: #151d24cc; }
 .workspace-ui svg [stroke="#6257e8"],
 .workspace-ui svg [stroke="#8175e8"] { stroke: var(--diagram-line); }
 .workspace-ui svg [stroke="#c6cede"] { stroke: var(--diagram-grid); }
@@ -243,20 +242,20 @@
 .landing-scroll #how .step p { color: var(--text-secondary); }
 .landing-scroll :is(.card, .step), .landing-scroll #how .step { background: var(--surface-elevated); color: var(--text-primary); border-color: var(--border-default); }
 .landing-scroll .plans .card.featured { border-color: var(--accent-primary); }
-.landing-scroll :is(.card-icon, .plan-icon, .ready-icon), .landing-scroll #how .step-number { background: var(--accent-primary); color: #fff; }
+.landing-scroll :is(.card-icon, .plan-icon, .ready-icon), .landing-scroll #how .step-number { background: var(--steel-blue); color: var(--limestone); }
 .landing-scroll #how .step-illustration { stroke: var(--accent-primary); }
 .landing-scroll #how .step:not(:last-child)::after, .landing-scroll .plan-label,
 .landing-scroll .plan-details li::before { color: var(--text-secondary); }
-.landing-scroll .hero-note a, .landing-scroll .plans .card a.plan-guest { color: var(--accent-primary) !important; }
-.landing-scroll .device-laptop, .landing-scroll .device-phone { border-color: var(--graphite); background: var(--surface-elevated); color: var(--text-primary); }
-.landing-scroll .device-screen { background: var(--graphite); color: #fff; }
+.landing-scroll .hero-note a, .landing-scroll .plans .card a.plan-guest { color: var(--text-secondary) !important; }
+.landing-scroll .device-laptop, .landing-scroll .device-phone { border-color: var(--deep-slate); background: var(--surface-elevated); color: var(--text-primary); }
+.landing-scroll .device-screen { background: var(--deep-slate); color: var(--limestone); }
 .privacy-ui main { background: var(--surface-elevated); border-color: var(--border-default); }
-.privacy-ui :is(h1, h2, a) { color: var(--accent-primary); }
+.privacy-ui :is(h1, h2, a) { color: var(--text-secondary); }
 
 .workspace-ui #plans .workspace-plan.featured,
 .workspace-ui[data-dark="1"] #plans .workspace-plan.featured { border-color: var(--accent-primary); }
 .workspace-ui #plans .workspace-plan-icon,
-.workspace-ui[data-dark="1"] #plans .workspace-plan-icon { background: var(--accent-primary); color: #fff; }
+.workspace-ui[data-dark="1"] #plans .workspace-plan-icon { background: var(--steel-blue); color: var(--limestone); }
 .workspace-ui #plans .workspace-plan-label,
 .workspace-ui #plans .workspace-plan-details li::before,
 .workspace-ui[data-dark="1"] #plans .workspace-plan-label,

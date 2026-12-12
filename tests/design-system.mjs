@@ -6,19 +6,18 @@ const app = await readFile('app.html', 'utf8');
 const landing = await readFile('landing.html', 'utf8');
 const privacy = await readFile('privacy.html', 'utf8');
 const colors = {
-  'iron-black': '#171614',
-  graphite: '#2B2A27',
-  'dark-walnut': '#4A4036',
-  'oxide-brown': '#794B37',
-  'burnt-rust': '#A85E3B',
-  'aged-brass': '#B18A55',
-  limestone: '#E2D3BF'
+  basalt: '#151D24',
+  'deep-slate': '#263640',
+  'steel-blue': '#526F7D',
+  mist: '#A7B9BF',
+  copper: '#C47C52',
+  limestone: '#F1EEE7'
 };
 for (const [name, value] of Object.entries(colors)) {
   assert.ok(css.includes(`--${name}: ${value}`), `Official ${name} token is present`);
 }
 for (const page of [app, landing, privacy]) {
-  assert.match(page, /design-system\.css\?v=0\.14\.62/);
+  assert.match(page, /design-system\.css\?v=0\.14\.63/);
 }
 assert.match(css, /\.workspace-ui\[data-dark="1"\]/);
 assert.match(app, /document\.body\.dataset\.dark=dark\?'1':'0'/);
@@ -34,11 +33,11 @@ function contrast(first, second) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 for (const [foreground, background] of [
-  ['#ffffff', colors['oxide-brown']],
-  ['#ffffff', colors['burnt-rust']],
-  [colors['iron-black'], colors.limestone],
-  [colors.limestone, colors.graphite],
-  ['#ffffff', colors['dark-walnut']]
+  [colors.basalt, colors.copper],
+  [colors.limestone, colors['steel-blue']],
+  [colors.basalt, colors.limestone],
+  [colors.limestone, colors['deep-slate']],
+  [colors.mist, colors['deep-slate']]
 ]) {
   assert.ok(contrast(foreground, background) >= 4.5, `${foreground} on ${background} meets text contrast`);
 }
