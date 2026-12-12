@@ -300,6 +300,19 @@
   .workspace-ui .auth-columns:has(#cloudSignedOut:not([hidden])):has(#cloudProfileForm:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
 }
 
+.workspace-ui .dash-welcome {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-inline-start: 4px solid var(--accent-primary);
+}
+.workspace-ui .dash-welcome h2 { margin: 4px 0; }
+.workspace-ui .dash-welcome p { color: var(--text-secondary); margin: 4px 0; }
+.workspace-ui .dash-welcome-label { font-size: 0.85rem; font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
   .workspace-ui *, .landing-scroll * { transition: none !important; scroll-behavior: auto; }
 }
