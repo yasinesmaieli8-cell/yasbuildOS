@@ -1,13 +1,13 @@
 @font-face {
-  font-family: "Estedad";
-  src: url("fonts/estedad/Estedad-Variable.woff2") format("woff2");
+  font-family: "Vazirmatn";
+  src: url("fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 
 body {
-  font-family: "Estedad", Tahoma, sans-serif;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
   font-weight: 400;
 }
 
@@ -29,5 +29,5 @@ body :is(.num, .metric b, .metric strong, .plan-price, .workspace-plan-price, .r
 }
 
 #printReport {
-  font-family: "Estedad", Tahoma, sans-serif;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
 }
