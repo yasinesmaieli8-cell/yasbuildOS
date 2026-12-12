@@ -39,7 +39,7 @@
     el('profileOccupationOtherField').hidden = profileOccupation.value !== 'سایر';
     profileOccupationOther.required = profileOccupation.value === 'سایر';
   }
-  const profileEdit = document.createElement('button'); profileEdit.type = 'button'; profileEdit.className = 'btn secondary'; profileEdit.textContent = 'ویرایش اطلاعات حساب';
+  const profileEdit = document.createElement('button'); profileEdit.type = 'button'; profileEdit.id = 'profileEdit'; profileEdit.className = 'btn secondary'; profileEdit.textContent = 'ویرایش اطلاعات حساب';
   el('cloudSignedIn').prepend(profileEdit);
   profileEdit.addEventListener('click', () => {
     if (!currentUser) return;
@@ -72,6 +72,15 @@
   }
   window.yasCloud = {
     isSignedIn() { return Boolean(currentUser && !profileRequired); },
+    profile() {
+      if (!currentUser) return null;
+      const metadata = currentUser.user_metadata || {};
+      return {
+        name: [metadata.first_name, metadata.last_name].filter(Boolean).join(' ') || currentUser.email || currentUser.phone || 'کاربر',
+        role: metadata.professional_title || metadata.occupation || 'حساب کاربری',
+        email: metadata.contact_email || currentUser.email || ''
+      };
+    },
     setAuthMode(mode) {
       onboardingPending = mode === 'signup';
       if (!currentUser) profileForm.hidden = !onboardingPending;
@@ -139,7 +148,10 @@
   }
   function renderUser(user) {
     if (currentUser && user && currentUser.id===user.id && profileRequired === needsProfile(user)) {
-      currentUser=user;el('cloudEmailDisplay').textContent=user.email||user.phone||'';el('topname').textContent=user.email||user.phone||'کاربر';
+      currentUser=user;el('cloudEmailDisplay').textContent=user.email||user.phone||'';
+      const profile = window.yasCloud.profile();
+      el('topname').textContent=profile.name; el('toprole').textContent=profile.role;
+      window.dispatchEvent?.(new Event('yasbuildos-auth-changed'));
       return;
     }
     if (currentUser && !user) {
@@ -171,10 +183,11 @@
     el('cloudEmailDisplay').textContent = user ? (user.email || user.phone || '') : '';
     el('cloudUserId').textContent = user ? user.id : '';
     el('cloudInvitations').replaceChildren();
-    el('topname').textContent = user ? (user.email || user.phone || 'کاربر') : 'مهمان';
+    const profile = window.yasCloud.profile();
+    el('topname').textContent = profile?.name || 'مهمان';
     const greeting = el('dashboardGreeting');
     if (greeting) greeting.textContent = user?.user_metadata?.first_name ? `${user.user_metadata.first_name}، خوش آمدید` : 'به فضای کار خود خوش آمدید';
-    el('toprole').textContent = user ? 'حساب کاربری' : 'بدون نشست';
+    el('toprole').textContent = profile?.role || 'بدون نشست';
     el('cloudProjectList').replaceChildren();
     for (const prefix of ['runner', 'stair']) {
       const select = el(prefix + 'CloudProject');

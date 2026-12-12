@@ -1,0 +1,42 @@
+.workspace-ui .nav [data-tab="auth"][hidden],
+.workspace-ui .profile-menu [hidden] { display: none !important; }
+.workspace-ui .top { gap: 12px; }
+.workspace-ui .shell-toggle { flex: none; min-width: 42px; min-height: 42px; font-size: 20px; }
+.workspace-ui .header-brand { display: flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.workspace-ui .header-brand img { width: 34px; height: 34px; border-radius: 50%; }
+.workspace-ui .crumb { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.workspace-ui .header-search { display: flex; flex: 1 1 220px; max-width: 290px; min-width: 120px; border: 1px solid var(--input-border); border-radius: 10px; background: var(--input-background); overflow: hidden; }
+.workspace-ui .header-search input { width: 100%; min-width: 0; border: 0; padding: 8px 10px; background: transparent; color: var(--ink); }
+.workspace-ui .header-search button { flex: none; min-width: 40px; border-radius: 0; font-size: 21px; }
+.workspace-ui .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.workspace-ui .profile-control { position: relative; }
+.workspace-ui .profile-trigger { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 5px 8px; background: var(--surface-elevated) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; }
+.workspace-ui .profile-trigger:hover, .workspace-ui .profile-trigger[aria-expanded="true"] { outline: 2px solid var(--accent-primary); }
+.workspace-ui .profile-trigger .userchip { display: flex; text-align: right; }
+.workspace-ui .profile-trigger .userchip small { display: block; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-ui .profile-trigger .userchip b { display: block; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-ui .profile-menu { position: absolute; z-index: 20; inset-inline-end: 0; top: calc(100% + 8px); width: 230px; padding: 7px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
+.workspace-ui .profile-menu[hidden] { display: none; }
+.workspace-ui .profile-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; text-align: right; padding: 8px 10px; background: transparent !important; color: var(--ink) !important; }
+.workspace-ui .profile-menu button:hover, .workspace-ui .profile-menu button:focus-visible { background: var(--button-ghost-hover) !important; }
+.workspace-ui .profile-summary p { margin: 4px 0; overflow-wrap: anywhere; }
+@media (min-width: 721px) {
+  .workspace-ui.sidebar-collapsed .shell { grid-template-columns: 0 minmax(0, 1fr); }
+  .workspace-ui.sidebar-collapsed .side { visibility: hidden; overflow: hidden; padding: 0; }
+}
+@media (max-width: 900px) { .workspace-ui .header-brand span, .workspace-ui .crumb { display: none; } }
+@media (max-width: 720px) {
+  .workspace-ui .side { position: fixed; inset: 0 0 0 auto; z-index: 30; width: min(285px, 85vw); height: 100dvh; overflow-y: auto; transform: translateX(110%); transition: transform .2s ease; }
+  .workspace-ui.sidebar-open .side { transform: translateX(0); }
+  .workspace-ui .side .nav { display: flex; flex-direction: column; align-items: stretch; overflow: visible; }
+  .workspace-ui .side .nav button { width: 100%; }
+  .workspace-ui .top { padding-inline: 10px; gap: 6px; }
+  .workspace-ui .header-brand { display: none; }
+  .workspace-ui .header-search { min-width: 0; }
+  .workspace-ui .header-search input { font-size: 14px; }
+  .workspace-ui .topright { gap: 5px; }
+  .workspace-ui #quickAuth { display: none; }
+  .workspace-ui .profile-trigger .userchip small, .workspace-ui .profile-trigger .userchip b { display: none; }
+  .workspace-ui .profile-menu { position: fixed; inset: 62px 10px auto; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .workspace-ui .side { transition: none; } }

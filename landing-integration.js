@@ -10,7 +10,7 @@
     sideFooter.appendChild(landingLink);
   }
   const version = document.querySelector('.brand small');
-  if (version) version.textContent = 'WORKSPACE · v0.14.65';
+  if (version) version.textContent = 'WORKSPACE · v0.14.66';
 
   document.querySelector('.authwrap')?.remove();
   const avatar = document.querySelector('.avatar');
