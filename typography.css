@@ -1,0 +1,33 @@
+@font-face {
+  font-family: "Estedad";
+  src: url("fonts/estedad/Estedad-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+body {
+  font-family: "Estedad", Tahoma, sans-serif;
+  font-weight: 400;
+}
+
+body :is(button, input, select, textarea, .btn) {
+  font-family: inherit;
+  font-weight: 500;
+}
+
+body :is(h1, h2) {
+  font-weight: 700;
+}
+
+body :is(.card, .toolcard, .project-item, .result-card, .step) :is(h3, h4) {
+  font-weight: 600;
+}
+
+body :is(.num, .metric b, .metric strong, .plan-price, .workspace-plan-price, .result-card b) {
+  font-weight: 600;
+}
+
+#printReport {
+  font-family: "Estedad", Tahoma, sans-serif;
+}
