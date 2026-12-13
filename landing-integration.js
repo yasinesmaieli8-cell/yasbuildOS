@@ -26,7 +26,6 @@
     emailLogin.appendChild(emailHeading);
     for (const item of [document.getElementById('cloudEmail')?.closest('.field'), document.getElementById('cloudPassword')?.closest('.field'), document.getElementById('cloudPasswordToggle'), document.getElementById('cloudConfirmField'), document.getElementById('cloudActions')]) if (item) emailLogin.appendChild(item);
     signedOut.appendChild(emailLogin);
-    document.getElementById('cloudSignup')?.setAttribute('data-auth-hidden', '');
     const codeLogin = document.createElement('button'); codeLogin.type = 'button'; codeLogin.className = 'btn secondary';
     codeLogin.textContent = 'ورود با کد پیامکی';
     function updateSmsText() {
@@ -52,7 +51,12 @@
       const profile = document.getElementById('cloudProfileForm');
       if (profile && !window.yasCloud?.isSignedIn?.()) profile.hidden = mode !== 'signup';
       phoneLogin?.toggleAttribute('data-auth-hidden', mode === 'signup');
-      emailLogin.toggleAttribute('data-auth-hidden', mode === 'signup');
+      emailHeading.textContent = mode === 'signup' ? 'ثبت‌نام با ایمیل و گذرواژه' : 'ورود با ایمیل';
+      emailLogin.open = mode === 'signup';
+      document.getElementById('cloudSignup')?.toggleAttribute('data-auth-hidden', mode !== 'signup');
+      for (const id of ['cloudLogin', 'cloudReset']) document.getElementById(id)?.toggleAttribute('data-auth-hidden', mode === 'signup');
+      const password = document.getElementById('cloudPassword');
+      if (password) password.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
       codeLogin.toggleAttribute('data-auth-hidden', mode === 'signup');
       codeLogin.textContent = 'ورود با کد پیامکی';
       switchMode.textContent = mode === 'signup' ? 'قبلاً ثبت‌نام کرده‌اید؟ ورود' : 'حساب ندارید؟ ثبت‌نام';

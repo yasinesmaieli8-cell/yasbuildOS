@@ -23,11 +23,19 @@ async function scenario(initial) {
   const info=signedOut.children.at(-1), toggle=info.children[1], code=signedOut.children.find(child=>child.textContent==='ورود با کد پیامکی');
   assert.equal(signedOut.dataset.authMode,initial);
   assert.equal('data-auth-hidden' in phoneSection.attrs,initial==='signup');
+  const email=signedOut.children.find(child=>child.children.some(item=>item.textContent==='ورود با ایمیل'||item.textContent==='ثبت‌نام با ایمیل و گذرواژه'));
+  assert.ok(email);
+  assert.equal('data-auth-hidden' in email.attrs,false);
+  assert.equal('data-auth-hidden' in byId('cloudSignup').attrs,initial!=='signup');
+  assert.equal('data-auth-hidden' in byId('cloudLogin').attrs,initial==='signup');
   toggle.handlers.click();
   const next=initial==='signup'?'login':'signup';
   assert.equal(signedOut.dataset.authMode,next);
   assert.equal(modes.at(-1),next);
   assert.equal('data-auth-hidden' in phoneSection.attrs,next==='signup');
+  assert.equal('data-auth-hidden' in byId('cloudSignup').attrs,next!=='signup');
+  assert.equal('data-auth-hidden' in byId('cloudReset').attrs,next==='signup');
+  assert.equal(byId('cloudPassword').autocomplete,next==='signup'?'new-password':'current-password');
   if(next==='login') {
     code.handlers.click(); assert.equal(signedOut.dataset.authMode,'login-sms');
     assert.equal('data-auth-hidden' in phoneSection.attrs,true);
