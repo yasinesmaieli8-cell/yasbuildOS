@@ -10,9 +10,7 @@
     sideFooter.appendChild(landingLink);
   }
   const version = document.querySelector('.brand small');
-  if (version) version.textContent = 'WORKSPACE · v0.14.66';
-
-  document.querySelector('.authwrap')?.remove();
+  if (version && window.YASBUILD_VERSION) version.textContent = `WORKSPACE · v${window.YASBUILD_VERSION}`;
   const avatar = document.querySelector('.avatar');
   if (avatar) avatar.textContent = 'ک';
   const signedOut = document.getElementById('cloudSignedOut');

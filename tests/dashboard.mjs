@@ -35,3 +35,9 @@ const localDateAt=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getF
 data['yasbuildos.projects.v1']=JSON.stringify([{id:'a',name:'پروژه',budget:1000}]);
 data['yasbuildos.checklist.v1']=JSON.stringify({a:{items:[{name:'امروز',due:localDateAt(0)},{name:'هفته',due:localDateAt(7)},{name:'دورتر',due:localDateAt(8)},{name:'تمام‌شده',due:localDateAt(0),done:true}]}});el('nav').handlers.click();
 assert.ok(el('dashDueCount').textContent.includes('۱ امروز'));assert.ok(el('dashDueCount').textContent.includes('۱ هفت روز آینده'));assert.ok(el('dashDue').children[0].children[0].textContent.includes('امروز'));assert.ok(el('dashDue').children[1].children[0].textContent.includes('هفت روز آینده'));
+
+data['yasbuildos.projects.v1']='{invalid';el('nav').handlers.click();
+for(const id of ['dashProjectCount','dashTaskCount','dashDone','dashSpent','dashDueCount','dashBlockedCount','dashStageRiskCount']) assert.equal(el(id).textContent,'—');
+for(const id of ['dashProjects','dashDue','dashBlocked','dashStageRisks']) assert.equal(el(id).children.length,0);
+assert.ok(el('dashSummary').textContent.includes('خوانده نشد'));
+data['yasbuildos.projects.v1']='[]';el('nav').handlers.click();assert.equal(el('dashProjectCount').textContent,'۰');

@@ -110,7 +110,11 @@
         row.append(desc,open);riskList.appendChild(row);
       }
       if(!risks.length)riskList.textContent='مرحله‌ای با عبور ثبت‌شده از سقف وجود ندارد. ردیف‌های بدون قیمت در برآورد کامل لحاظ نمی‌شوند.';
-    }catch(_){$('dashSummary').textContent='اطلاعات محلی خوانده نشد. دسترسی مرورگر به فضای ذخیره‌سازی را بررسی کنید.';}
+    }catch(_){
+      for(const id of ['dashProjectCount','dashTaskCount','dashDone','dashSpent','dashDueCount','dashBlockedCount','dashStageRiskCount']) $(id).textContent='—';
+      for(const id of ['dashProjects','dashDue','dashBlocked','dashStageRisks']) $(id).replaceChildren();
+      $('dashSummary').textContent='اطلاعات محلی خوانده نشد. دسترسی مرورگر به فضای ذخیره‌سازی و سلامت داده‌ها را بررسی کنید.';
+    }
   }
   $('dashProjectsCsv').addEventListener('click',()=>{
     try{

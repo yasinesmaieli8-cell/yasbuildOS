@@ -2,7 +2,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const source=await readFile('cloud.js','utf8');
-function element(){return {children:[],handlers:{},value:'',textContent:'',hidden:false,disabled:false,open:false,style:{},validity:{valid:true},appendChild(x){this.children.push(x)},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},addEventListener(k,f){this.handlers[k]=f},setAttribute(){},reset(){},focus(){},reportValidity(){return true}};}
+function element(){return {children:[],handlers:{},value:'',textContent:'',hidden:false,disabled:false,open:false,style:{},validity:{valid:true},appendChild(x){this.children.push(x)},append(...x){this.children.push(...x)},prepend(x){this.children.unshift(x)},insertBefore(x){this.children.push(x)},replaceChildren(){this.children=[]},addEventListener(k,f){this.handlers[k]=f},setAttribute(){},reset(){},focus(){},reportValidity(){return true}};}
 async function scenario(role){
   const elements={}; const el=id=>elements[id] ||= element(); const owner='11111111-1111-4111-8111-111111111111', member='22222222-2222-4222-8222-222222222222';
   const me=role==='owner'?owner:member, project={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',owner_id:owner,name:'پروژه',city:'',project_type:'',status:'برنامه‌ریزی',area:null,budget:null};
