@@ -139,7 +139,7 @@
     stylesheet.href = 'workspace-layout.css?v=0.14.69';
     document.head.appendChild(stylesheet);
     const enhancement = document.createElement('script');
-    enhancement.src = 'workspace-layout.js?v=0.14.69';
+    enhancement.src = 'workspace-layout.js?v=0.14.71';
     document.body.appendChild(enhancement);
     const footer = document.createElement('script');
     footer.src = 'main-footer.js?v=0.14.70';

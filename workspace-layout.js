@@ -109,12 +109,6 @@
 
   const actions = document.querySelector('.topright');
   if (actions) {
-    const plans = create('button', 'btn secondary shell-plans', 'طرح‌های اشتراک');
-    plans.type = 'button';
-    plans.addEventListener('click', () => nav.querySelector('[data-tab="plans"]').click());
-    const help = create('button', 'btn secondary shell-help', 'راهنما');
-    help.type = 'button';
-    help.addEventListener('click', () => document.querySelector('[data-profile-action="help"]').click());
     const notifications = create('div', 'notification-control');
     const bell = create('button', 'iconbtn notification-trigger');
     bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
@@ -134,6 +128,6 @@
       if (event.key === 'Escape' && !panel.hidden) { panel.hidden = true; bell.setAttribute('aria-expanded', 'false'); bell.focus(); }
     });
     notifications.append(bell, panel);
-    actions.prepend(plans, help, notifications);
+    actions.prepend(notifications);
   }
 })();
