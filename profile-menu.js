@@ -133,4 +133,13 @@
   window.addEventListener('yasbuildos-auth-changed', updateProfile);
   if (window.matchMedia('(max-width: 720px)').matches) sidebarToggle.setAttribute('aria-expanded', 'false');
   updateProfile();
+  if (document.head) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = 'workspace-layout.css?v=0.14.69';
+    document.head.appendChild(stylesheet);
+    const enhancement = document.createElement('script');
+    enhancement.src = 'workspace-layout.js?v=0.14.69';
+    document.body.appendChild(enhancement);
+  }
 })();

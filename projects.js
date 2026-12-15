@@ -94,11 +94,18 @@
   function render() {
     list.replaceChildren();
     renderTrash();
-    const query=normalize(byId('projectSearch').value), status=byId('projectStatusFilter').value;
-    const filtered=projects.filter(p=>(!query||normalize([p.name,p.city,p.type].filter(Boolean).join(' ')).includes(query))&&(!status||p.status===status));
+    const query=normalize(byId('projectSearch').value), status=byId('projectStatusFilter').value, type=byId('projectTypeFilter')?.value || '';
+    const filtered=projects.filter(p=>(!query||normalize([p.name,p.city,p.type].filter(Boolean).join(' ')).includes(query))&&(!status||p.status===status)&&(!type||p.type===type));
     count.textContent = 'نمایش ' + number(filtered.length) + ' از ' + number(projects.length) + ' پروژه';
     if (!projects.length) {
-      addText(list, 'p', 'هنوز پروژه‌ای ثبت نشده است. از فرم مقابل، نخستین پروژه را بسازید.', 'project-empty');
+      const empty = document.createElement('div');
+      empty.className = 'project-empty-state';
+      addText(empty, 'h3', 'هنوز پروژه‌ای ثبت نکرده‌اید');
+      addText(empty, 'p', 'برای شروع مدیریت پروژه‌های خود، اولین پروژه را ایجاد کنید.', 'project-empty');
+      const createFirst = addText(empty, 'button', 'ثبت اولین پروژه', 'btn');
+      createFirst.type = 'button';
+      createFirst.addEventListener('click', () => { [...byId('projects').children].find(element => element.tagName === 'BUTTON' && element.textContent === 'شروع پروژه جدید')?.click(); byId('projectForm').scrollIntoView({behavior: 'smooth', block: 'start'}); byId('projectName').focus({preventScroll: true}); });
+      list.appendChild(empty);
       return;
     }
     if (!filtered.length) {
@@ -107,10 +114,25 @@
     }
     for (const project of [...filtered].reverse()) {
       const card = document.createElement('article');
-      card.className = 'project-item';
+      card.className = 'project-item project-card';
       addText(card, 'h3', project.name);
       addText(card, 'p', [project.city || 'شهر مشخص نشده', project.type || 'نوع مشخص نشده', project.status || 'وضعیت مشخص نشده'].join(' · '));
-      addText(card, 'p', 'مساحت: ' + (project.area === null ? 'ثبت نشده' : number(project.area) + ' مترمربع') + ' | بودجه: ' + (project.budget === null ? 'ثبت نشده' : number(project.budget) + ' تومان'));
+      addText(card, 'p', 'مساحت: ' + (project.area == null ? 'ثبت نشده' : number(project.area) + ' مترمربع') + ' | بودجه: ' + (project.budget == null ? 'ثبت نشده' : number(project.budget) + ' تومان'));
+      try {
+        const checklists = JSON.parse(localStorage.getItem('yasbuildos.checklist.v1') || '{}');
+        const items = checklists[project.id]?.items;
+        if (Array.isArray(items) && items.length) {
+          const percent = Math.round(items.filter(item => item.done).length * 100 / items.length);
+          const progress = document.createElement('div');
+          progress.className = 'project-card-progress';
+          addText(progress, 'span', 'پیشرفت چک‌لیست: ' + number(percent) + '٪');
+          const bar = document.createElement('progress');
+          bar.max = 100; bar.value = percent;
+          bar.setAttribute('aria-label', 'پیشرفت چک‌لیست پروژه ' + project.name);
+          progress.appendChild(bar);
+          card.appendChild(progress);
+        }
+      } catch (_) {}
       const actions = document.createElement('div');
       actions.className = 'project-actions';
       const checklist = addText(actions, 'button', 'چک‌لیست و بودجه', 'btn secondary sm');
@@ -172,7 +194,8 @@
   if (projects === null) return;
   byId('projectSearch').addEventListener('input',render);
   byId('projectStatusFilter').addEventListener('change',render);
-  byId('projectClearFilters').addEventListener('click',()=>{byId('projectSearch').value='';byId('projectStatusFilter').value='';render();byId('projectSearch').focus();});
+  byId('projectClearFilters').addEventListener('click',()=>{byId('projectSearch').value='';byId('projectStatusFilter').value='';if(byId('projectTypeFilter'))byId('projectTypeFilter').value='';render();byId('projectSearch').focus();});
+  window.addEventListener('yasbuildos-project-filter-changed', render);
   function refreshList() {
     const updated=read();if(updated===null)return;
     projects=updated;render();
