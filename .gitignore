@@ -1,2 +1,4 @@
 node_modules/
 .test-deps/
+support-bot/data/
+support-bot/.env
