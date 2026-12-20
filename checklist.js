@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (document.head) { const style=document.createElement('link'); style.rel='stylesheet'; style.href='checklist-execution.css?v=1'; document.head.appendChild(style); }
   const $ = id => document.getElementById(id), key = 'yasbuildos.checklist.v1', projectKey = 'yasbuildos.projects.v1';
   const number = n => new Intl.NumberFormat('fa-IR', {maximumFractionDigits: 2}).format(n);
   const money = n => number(n) + ' تومان';
@@ -37,6 +38,43 @@
     catch (_) { msg('ذخیره انجام نشد؛ فضای ذخیره‌سازی مرورگر را بررسی کنید.'); return false; }
   }
   const state = () => all[selected] || {reserve:0, items:[]};
+  function renderExecutionOverview(project, items, activeStage, today) {
+    let overview = $('executionOverview');
+    if (!overview) {
+      overview = document.createElement('section');
+      overview.id = 'executionOverview';
+      overview.className = 'execution-overview';
+      $('checkContent').prepend(overview);
+    }
+    overview.replaceChildren();
+    const completed = items.filter(item => item.done).length;
+    const overdue = items.filter(item => !item.done && item.due && item.due < today).length;
+    const percent = items.length ? Math.round(completed / items.length * 100) : 0;
+    const header = document.createElement('div'); header.className = 'execution-header';
+    const heading = document.createElement('div');
+    const title = document.createElement('h2'); title.textContent = project.name;
+    const description = document.createElement('p'); description.textContent = [project.city || project.location, project.status, 'پیشرفت بر اساس فعالیت‌های ثبت‌شده'].filter(Boolean).join(' · ');
+    heading.append(title, description);
+    const progress = document.createElement('div'); progress.className = 'execution-progress'; progress.role='progressbar'; progress.ariaLabel='پیشرفت فعالیت‌های پروژه'; progress.ariaValueMin='0'; progress.ariaValueMax='100'; progress.ariaValueNow=String(percent); progress.textContent = number(percent)+'٪';
+    header.append(heading,progress); overview.append(header);
+    const stats = document.createElement('div'); stats.className = 'execution-stats';
+    for (const [label,value] of [['کل فعالیت‌ها',items.length],['انجام‌شده',completed],['انجام‌نشده',items.length-completed],['موعد گذشته',overdue]]) {
+      const card = document.createElement('div'), caption = document.createElement('span'), count = document.createElement('strong'); card.className='execution-stat'; caption.textContent=label; count.textContent=number(value); card.append(caption,count); stats.append(card);
+    }
+    overview.append(stats);
+    const stageTitle=document.createElement('h3'); stageTitle.textContent='مراحل اجرا'; overview.append(stageTitle);
+    const grid=document.createElement('div'); grid.className='execution-stages';
+    const names=[...stages,...new Set(items.map(item=>item.stage).filter(name=>name&&!stages.includes(name)))];
+    for (const name of names) {
+      const entries=items.filter(item=>item.stage===name), done=entries.filter(item=>item.done).length;
+      const stage=document.createElement('button'); stage.type='button'; stage.className='execution-stage'; stage.disabled=!entries.length; stage.ariaPressed=String(activeStage===name);
+      const label=document.createElement('strong'), detail=document.createElement('span'), bar=document.createElement('progress');
+      label.textContent=name; detail.textContent=entries.length ? `${number(done)} از ${number(entries.length)} فعالیت · ${number(Math.round(done/entries.length*100))}٪` : 'فعالیتی ثبت نشده';
+      bar.max=100;bar.value=entries.length?Math.round(done/entries.length*100):0;bar.ariaLabel='پیشرفت '+name;
+      stage.append(label,detail,bar); stage.onclick=()=>{ $('checkStageFilter').value=activeStage===name?'':name; render(); $('checkItems').scrollIntoView({behavior:'smooth',block:'start'}); }; grid.append(stage);
+    }
+    overview.append(grid);
+  }
   function hasDependencyCycle(items){
     const links=new Map(items.map(item=>[item.id,item.dependencyId||''])),done=new Set();
     for(const item of items){let id=item.id;const path=new Set();while(id&&links.has(id)&&!done.has(id)){if(path.has(id))return true;path.add(id);id=links.get(id);}for(const visited of path)done.add(visited);}
@@ -80,6 +118,7 @@
     const allStages=document.createElement('option'); allStages.value=''; allStages.textContent='همه مراحل'; stageSelect.appendChild(allStages);
     for(const name of new Set(items.map(item=>item.stage).filter(Boolean))){const option=document.createElement('option');option.value=name;option.textContent=name;stageSelect.appendChild(option);}
     stageSelect.value=stageFilter;
+    renderExecutionOverview(project,items,stageFilter,localDate);
     $('checkItems').replaceChildren();
     for (const item of items) {
       const cost=item.unitPrice===null?null:item.quantity*item.unitPrice+item.extra;
@@ -236,7 +275,7 @@
   $('checkForm').onsubmit=e=>{
     e.preventDefault(); if(!selected||!healthy||!$('checkForm').reportValidity())return;
     const n=id=>Number($(id).value), unitPrice=window.budgetInputs.checkUnitPrice.get();
-    const item={id:editing||crypto.randomUUID(),name:$('checkName').value.trim(),stage:$('checkCustomStage').value.trim()||$('checkStage').value,priority:$('checkPriority').value||'معمولی',costType:$('checkCostType').value||costTypes[0],quantity:n('checkQuantity'),purchased:$('checkPurchased').value===''?null:n('checkPurchased'),unit:$('checkUnit').value.trim(),unitPrice,extra:window.budgetInputs.checkExtra.get()??0,status:$('checkStatus').value,paid:window.budgetInputs.checkPaid.get()??0,source:$('checkSource').value.trim(),date:$('checkDate').value,assignee:$('checkAssignee').value.trim(),due:$('checkDue').value,notes:$('checkNotes').value.trim(),done:editing?(state().items.find(x=>x.id===editing)?.done||false):false};
+    const item={...(editing ? state().items.find(x=>x.id===editing) : {}),id:editing||crypto.randomUUID(),name:$('checkName').value.trim(),stage:$('checkCustomStage').value.trim()||$('checkStage').value,priority:$('checkPriority').value||'معمولی',costType:$('checkCostType').value||costTypes[0],quantity:n('checkQuantity'),purchased:$('checkPurchased').value===''?null:n('checkPurchased'),unit:$('checkUnit').value.trim(),unitPrice,extra:window.budgetInputs.checkExtra.get()??0,status:$('checkStatus').value,paid:window.budgetInputs.checkPaid.get()??0,source:$('checkSource').value.trim(),date:$('checkDate').value,assignee:$('checkAssignee').value.trim(),due:$('checkDue').value,notes:$('checkNotes').value.trim(),done:editing?(state().items.find(x=>x.id===editing)?.done||false):false};
     if(!item.name||!item.unit||!item.stage||item.stage.length>100||item.notes.length>2000||!['پایین','معمولی','بالا'].includes(item.priority)||!costTypes.includes(item.costType)||![item.quantity,item.extra,item.paid,...(unitPrice===null?[]:[unitPrice])].every(x=>Number.isFinite(x)&&x>=0&&x<=1e15)||!Number.isSafeInteger(Math.round(item.quantity*(unitPrice??0)+item.extra))){msg('مقدارها معتبر نیستند یا از محدوده قابل محاسبه بیشترند.');return;}
     if(item.purchased!==null&&(!Number.isFinite(item.purchased)||item.purchased<0||item.purchased>item.quantity)){msg('مقدار تهیه‌شده باید بین صفر و مقدار کل باشد.');return;}
     const s=state(), previous=editing?s.items.find(x=>x.id===editing):null;
