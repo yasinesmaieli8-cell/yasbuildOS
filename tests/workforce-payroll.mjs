@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {calculatePayroll} from '../workforce-payroll.mjs';
+
+const period={year:1403,month:9};
+const attendance=(id,workDate,status,dailyWageTomans='1000000')=>({id,projectId:'p',workerId:'w',workDate,status,dailyWageTomans});
+const transaction=(id,type,amountTomans)=>({id,projectId:'p',workerId:'w',payrollPeriod:period,transactionDate:'2024-11-25',type,amountTomans});
+const input={projectId:'p',workerId:'w',period,attendance:[attendance('1','2024-11-21','present'),attendance('2','2024-11-22','half','1200000'),attendance('3','2024-11-23','absent')],transactions:[transaction('t1','advance','300000'),transaction('t2','payment','100000')]};
+const result=calculatePayroll(input);
+assert.equal(result.earnedTomans,'1600000');
+assert.equal(result.balanceTomans,'1200000');
+assert.equal(result.halfUnits,3);
+assert.equal(result.status,'partial');
+assert.throws(()=>calculatePayroll({...input,transactions:[...input.transactions,input.transactions[0]]}),/Duplicate/);
+assert.throws(()=>calculatePayroll({...input,attendance:[...input.attendance,attendance('4','2024-11-21','present')]}),/Duplicate/);
+assert.throws(()=>calculatePayroll({...input,attendance:[attendance('4','2024-11-20','present')]}),/outside/);
+assert.throws(()=>calculatePayroll({...input,transactions:[transaction('a','deduction','5')]}),/approved/);
+assert.throws(()=>calculatePayroll({...input,attendance:[attendance('4','2024-11-24','present','1.5')]}),/integer/);
+assert.equal(calculatePayroll({...input,attendance:[attendance('4','2024-11-24','half','3')],transactions:[]}).earnedTomans,'2');
+assert.equal(calculatePayroll({...input,transactions:[transaction('a','payment','2000000')]}).balanceTomans,'-400000');
+assert.equal(calculatePayroll({...input,transactions:[transaction('a','payment','2000000')]}).status,'overpaid');
+assert.equal(calculatePayroll({...input,attendance:[attendance('a','2024-11-24','present','900719925474099300000')],transactions:[]}).earnedTomans,'900719925474099300000');
+console.log('PASS payroll wage snapshots, Persian periods, integer arithmetic, duplicates, approvals and balances');
