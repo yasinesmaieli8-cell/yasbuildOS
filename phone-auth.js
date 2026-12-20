@@ -15,7 +15,7 @@
     const section = document.createElement('section');
     section.className = 'project-item';
     section.setAttribute('data-auth-sms', '');
-    section.innerHTML = '<h3>ورود یا ثبت‌نام با شماره موبایل</h3><p class="notice">کد یک‌بارمصرف به شماره شما پیامک می‌شود. اگر حساب ندارید، پس از تأیید کد ساخته می‌شود.</p><div class="field"><label for="otpPhone">شماره موبایل</label><input id="otpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷"></div><button type="button" class="btn secondary" id="otpSend">ارسال کد</button><div class="field"><label for="otpCode">کد پیامکی</label><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button type="button" class="btn" id="otpVerify">تأیید و ورود</button><p id="otpTimer" class="otp-timer" role="status"></p><p id="otpMessage" class="project-message" role="status" aria-live="polite"></p>';
+    section.innerHTML = '<h3>ورود یا ثبت‌نام با شماره موبایل</h3><p class="notice">کد یک‌بارمصرف به شماره شما پیامک می‌شود. اگر حساب ندارید، پس از تأیید کد ساخته می‌شود.</p><p id="otpStep" class="project-message"></p><div class="field"><label for="otpPhone">شماره موبایل</label><input id="otpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷"></div><button type="button" class="btn secondary" id="otpSend">دریافت کد تأیید</button><div id="otpCodeStep" hidden><div class="field"><label for="otpCode">کد شش‌رقمی پیامک‌شده</label><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="otpMessage"></div><button type="button" class="btn" id="otpVerify">تأیید شماره</button><button type="button" class="btn secondary" id="otpEditPhone">ویرایش شماره موبایل</button></div><p id="otpTimer" class="otp-timer" role="status"></p><p id="otpMessage" class="project-message" role="status" aria-live="polite"></p>';
     section.querySelector('h3').textContent = host.dataset.authMode === 'signup' ? 'ثبت‌نام با شماره موبایل' : 'ورود با کد پیامکی';
     section.querySelector('p').textContent = host.dataset.authMode === 'signup' ? 'کد یک‌بارمصرف برای ساخت حساب به شماره شما پیامک می‌شود.' : 'کد یک‌بارمصرف به شماره حساب شما پیامک می‌شود.';
     host.prepend(section);
@@ -28,7 +28,15 @@
     function rememberPhone(phone) {
       sentPhone = phone;
       try { if (phone) sessionStorage.setItem(sentPhoneKey, phone); else sessionStorage.removeItem(sentPhoneKey); } catch (_) {}
+      updateStep();
     }
+    const codeStep=section.querySelector('#otpCodeStep'), stepLabel=section.querySelector('#otpStep'), editPhone=section.querySelector('#otpEditPhone');
+    function updateStep() {
+      codeStep.hidden=!sentPhone;
+      stepLabel.textContent=sentPhone?'مرحله ۲ از ۲: کد تأیید را وارد کنید.':'مرحله ۱ از ۲: شماره موبایل را وارد کنید.';
+      send.textContent=sentPhone?'ارسال دوباره کد':'دریافت کد تأیید';
+    }
+    updateStep();
     const timer = section.querySelector('#otpTimer');
     const timerKey = 'yasbuildos.otp.retryAfter';
     let retryAfter = 0;
@@ -39,12 +47,13 @@
       send.disabled = pending || seconds > 0;
     }
     updateTimer(); setInterval(updateTimer, 1000);
-    phoneInput.addEventListener('input', () => { codeInput.value = ''; });
+    phoneInput.addEventListener('input', () => { codeInput.value = ''; if (sentPhone && normalizePhone(phoneInput.value)!==sentPhone) rememberPhone(null); });
+    editPhone.addEventListener('click', () => { rememberPhone(null); codeInput.value=''; message.textContent='شماره را ویرایش کنید و پس از پایان زمان، کد جدید بگیرید.'; phoneInput.focus(); });
     async function run(operation) {
       if (pending) return;
-      pending = true; send.disabled = true; verify.disabled = true;
+      pending = true; send.disabled = true; verify.disabled = true; phoneInput.disabled=true; codeInput.disabled=true; editPhone.disabled=true;
       try { await operation(); } catch { message.textContent = 'ارتباط برقرار نشد؛ دوباره تلاش کنید.'; }
-      finally { pending = false; verify.disabled = false; updateTimer(); }
+      finally { pending = false; verify.disabled = false; phoneInput.disabled=false; codeInput.disabled=false; editPhone.disabled=false; updateTimer(); }
     }
     send.addEventListener('click', () => run(async () => {
       if (Date.now() < retryAfter) { updateTimer(); return; }

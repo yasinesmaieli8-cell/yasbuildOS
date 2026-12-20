@@ -15,7 +15,7 @@ const sessionStorage = {getItem: key => data.get(key) ?? null, setItem: (key, va
 const localStorage = {getItem: () => null, setItem() {}};
 function setup() {
   const fields = {};
-  const field = selector => fields[selector] ||= {value:'', textContent:'', disabled:false, handlers:{}, addEventListener(event, callback) { this.handlers[event] = callback; }};
+  const field = selector => fields[selector] ||= {value:'', textContent:'', disabled:false, handlers:{}, focus() {}, addEventListener(event, callback) { this.handlers[event] = callback; }};
   const section = {setAttribute() {}, querySelector: field};
   const document = {createElement: () => section};
   const host = {dataset:{authMode:'signup'}, prepend() {}};
@@ -27,8 +27,10 @@ function setup() {
   return {field, getVerified: () => verified};
 }
 const first = setup();
+assert.equal(first.field('#otpCodeStep').hidden,true);
 first.field('#otpPhone').value = '۰۹۱۲۳۴۵۶۷۸۹';
 await first.field('#otpSend').handlers.click();
+assert.equal(first.field('#otpCodeStep').hidden,false);
 assert.equal(data.get('yasbuildos.otp.sentPhone'), '+989123456789');
 const refreshed = setup();
 assert.equal(refreshed.field('#otpPhone').value, '+989123456789');
@@ -40,4 +42,11 @@ refreshed.field('#otpPhone').value = '09123456789';
 await refreshed.field('#otpVerify').handlers.click();
 assert.equal(refreshed.getVerified().phone, '+989123456789');
 assert.equal(data.has('yasbuildos.otp.sentPhone'), false);
+assert.equal(refreshed.field('#otpCodeStep').hidden,true);
+const edited = setup();
+edited.field('#otpPhone').value = '09123456789';
+await edited.field('#otpSend').handlers.click();
+edited.field('#otpEditPhone').handlers.click();
+assert.equal(edited.field('#otpCodeStep').hidden,true);
+assert.equal(data.has('yasbuildos.otp.sentPhone'),false);
 console.log('PASS SMS entry survives refresh and checks the requested phone');
