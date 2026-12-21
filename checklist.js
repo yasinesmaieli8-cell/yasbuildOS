@@ -67,7 +67,7 @@
     const names=[...stages,...new Set(items.map(item=>item.stage).filter(name=>name&&!stages.includes(name)))];
     for (const name of names) {
       const entries=items.filter(item=>item.stage===name), done=entries.filter(item=>item.done).length;
-      const stage=document.createElement('button'); stage.type='button'; stage.className='execution-stage'; stage.disabled=!entries.length; stage.ariaPressed=String(activeStage===name);
+      const stage=document.createElement('button'); stage.type='button'; stage.className='execution-stage'; stage.ariaPressed=String(activeStage===name);
       const label=document.createElement('strong'), detail=document.createElement('span'), bar=document.createElement('progress');
       label.textContent=name; detail.textContent=entries.length ? `${number(done)} از ${number(entries.length)} فعالیت · ${number(Math.round(done/entries.length*100))}٪` : 'فعالیتی ثبت نشده';
       bar.max=100;bar.value=entries.length?Math.round(done/entries.length*100):0;bar.ariaLabel='پیشرفت '+name;
@@ -112,11 +112,11 @@
     let estimate=0, pricedBase=0, spent=0, committed=0, missing=0, done=0, shown=0, stale=0, undated=0;
     const byStage=new Map(), byCostType=new Map(), visibleRows=[];
     const normalizeSearch=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ً-ٰٟـ]/g,'').replace(/[‌‍\s]+/g,' ').trim();
-    const search=normalizeSearch($('checkSearch').value), filter=$('checkFilter').value, costFilter=$('checkCostFilter').value, stageFilter=items.some(item=>item.stage===$('checkStageFilter').value)?$('checkStageFilter').value:'';
+    const search=normalizeSearch($('checkSearch').value), filter=$('checkFilter').value, costFilter=$('checkCostFilter').value, stageFilter=$('checkStageFilter').value;
     const today=new Date(), localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
     const stageSelect=$('checkStageFilter'); stageSelect.replaceChildren();
     const allStages=document.createElement('option'); allStages.value=''; allStages.textContent='همه مراحل'; stageSelect.appendChild(allStages);
-    for(const name of new Set(items.map(item=>item.stage).filter(Boolean))){const option=document.createElement('option');option.value=name;option.textContent=name;stageSelect.appendChild(option);}
+    for(const name of new Set([...stages,...items.map(item=>item.stage).filter(Boolean)])){const option=document.createElement('option');option.value=name;option.textContent=name;stageSelect.appendChild(option);}
     stageSelect.value=stageFilter;
     renderExecutionOverview(project,items,stageFilter,localDate);
     $('checkItems').replaceChildren();
