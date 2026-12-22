@@ -48,7 +48,8 @@ section.innerHTML = `
     </div>
     <p id="workMessage" role="status" aria-live="polite"></p>
   </div>
-  <div class="workforce-grid workforce-columns">
+  <div id="workEmpty" class="card empty-workspace" hidden><h2 id="workEmptyTitle"></h2><p id="workEmptyText"></p><button class="btn" id="workStart" type="button"></button></div>
+  <div id="workForms" class="workforce-grid workforce-columns">
     <form class="card workforce-card" id="workWorkerForm">
       <h2>افزودن نیرو</h2>
       <label>نام و نام خانوادگی <input name="name" maxlength="100" required></label>
@@ -77,7 +78,7 @@ section.innerHTML = `
       <div id="workPayments"></div>
     </form>
   </div>
-  <div class="card workforce-card"><h2>خلاصه کارکرد و پرداخت ماه</h2><p>مبنای محاسبه: حضور کامل یک روز، نیمه‌وقت نیم روز و غیبت و مرخصی بدون دستمزد. پرداخت‌های ثبت‌شده فقط یک بار از دستمزد کسر می‌شوند.</p><div id="workPayroll"></div></div>`;
+  <div id="workSummary" class="card workforce-card"><h2>خلاصه کارکرد و پرداخت ماه</h2><p>مبنای محاسبه: حضور کامل یک روز، نیمه‌وقت نیم روز و غیبت و مرخصی بدون دستمزد. پرداخت‌های ثبت‌شده فقط یک بار از دستمزد کسر می‌شوند.</p><div id="workPayroll"></div></div>`;
 document.querySelector('.content').append(section);
 
 const style = document.createElement('style');
@@ -91,6 +92,7 @@ const paymentForm = element('workPaymentForm');
 const projectSelect = element('workProject');
 const yearInput = element('workYear');
 const monthSelect = element('workMonth');
+let addingWorker = false;
 const message = text => { element('workMessage').textContent = text; };
 const digits = value => value.trim().replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit))).replace(/[,٬\s]/g, '');
 const money = value => { const normalized = digits(value); if (!/^(0|[1-9]\d*)$/.test(normalized) || normalized.length > 15) throw new Error('مبلغ معتبر و غیرمنفی به تومان وارد کنید.'); return normalized; };
@@ -138,6 +140,13 @@ function render() {
     projectSelect.value = previous;
     const projectId = projectSelect.value;
     const workers = state.workers.filter(worker => worker.projectId === projectId);
+    const empty = !projectId || (!workers.length && !addingWorker);
+    element('workEmpty').hidden = !empty;
+    element('workForms').hidden = empty;
+    element('workSummary').hidden = empty;
+    element('workEmptyTitle').textContent = projectId ? 'اولین نیروی پروژه را ثبت کنید' : 'کارکرد پروژه را شروع کنید';
+    element('workEmptyText').textContent = projectId ? 'پس از افزودن نیرو می‌توانید حضور و پرداخت‌های او را ثبت کنید.' : 'برای ثبت حضور نیروها ابتدا یک پروژه محلی بسازید یا از فهرست بالا انتخاب کنید.';
+    element('workStart').textContent = projectId ? 'افزودن اولین نیرو' : 'ثبت پروژه جدید';
     [attendanceForm.elements.worker, paymentForm.elements.worker].forEach(select => {
       const previousWorker = select.value;
       select.replaceChildren(); option(select, '', 'انتخاب نیرو');
@@ -210,7 +219,11 @@ paymentForm.addEventListener('submit', event => { event.preventDefault();
     paymentForm.elements.amount.value = ''; paymentForm.elements.note.value = '';
   });
 });
-projectSelect.addEventListener('change', render); yearInput.addEventListener('change', render); monthSelect.addEventListener('change', render);
+element('workStart').addEventListener('click', () => {
+  if (!projectSelect.value) { document.querySelector('#projects > button.btn')?.click(); return; }
+  addingWorker = true; render(); workerForm.elements.name.focus();
+});
+projectSelect.addEventListener('change', () => { addingWorker = false; render(); }); yearInput.addEventListener('change', render); monthSelect.addEventListener('change', render);
 button.addEventListener('click', () => {
   document.querySelectorAll('.nav button').forEach(item => item.classList.remove('active'));
   document.querySelectorAll('.tabpage').forEach(item => item.classList.remove('show'));

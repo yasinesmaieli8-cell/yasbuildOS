@@ -1,1 +1,1 @@
-window.YASBUILD_VERSION = '0.14.73';
+window.YASBUILD_VERSION = '0.14.74';

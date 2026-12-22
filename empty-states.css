@@ -1,0 +1,12 @@
+.workspace-ui .empty-workspace { padding: clamp(28px, 5vw, 56px); text-align: center; margin: 20px 0; }
+.workspace-ui .empty-workspace h2 { margin: 0 0 12px; color: var(--ink); }
+.workspace-ui .empty-workspace p { max-width: 540px; margin: 0 auto 20px; color: var(--text-secondary); line-height: 2; }
+.workspace-ui .empty-workspace .btn { min-height: 46px; }
+.workspace-ui .empty-workspace[hidden], .workspace-ui #workForms[hidden], .workspace-ui #workSummary[hidden] { display: none !important; }
+.workspace-ui #dashboard.empty-onboarding > :not(.dashboard-empty) { display: none; }
+.workspace-ui #projects.empty-onboarding .projects-overview,
+.workspace-ui #projects.empty-onboarding .projects-overview-note,
+.workspace-ui #projects.empty-onboarding .projects-toolbar,
+.workspace-ui #projects.empty-onboarding .projects-list-card .sectionhead,
+.workspace-ui #projects.empty-onboarding > button.btn { display: none; }
+.workspace-ui #checkContent.empty-onboarding > :not(.checklist-empty) { display: none; }
