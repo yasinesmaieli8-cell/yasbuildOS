@@ -24,6 +24,7 @@ const categories = { site:'پشتیبانی سایت YAS BUILD', tools:'پشتی
 const button = (text, data) => ({ text, callback_data:data });
 const keyboard = rows => ({ inline_keyboard:rows });
 const back = [button('بازگشت به منوی اصلی','home')];
+const normalize = text => text.normalize('NFKC').toLocaleLowerCase('fa').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]+/g,' ').trim();
 function queue(chat, text, rows = []) {
   run('INSERT INTO outbox(chat_id,method,payload) VALUES(?,?,?)', chat, 'sendMessage', JSON.stringify({ text, ...(rows.length ? {reply_markup:keyboard(rows)} : {}) }));
 }
@@ -37,7 +38,7 @@ function setState(id, value) { run('INSERT INTO state(user_id,value) VALUES(?,?)
 function getState(id) { try { return JSON.parse(one('SELECT value FROM state WHERE user_id=?', id)?.value || '{}'); } catch { return {}; } }
 function home(id) {
   setState(id, {});
-  queue(id, 'به مرکز پشتیبانی YAS BUILD خوش آمدید.\n\nبرای دریافت راهنمایی سریع یا ثبت درخواست پشتیبانی، لطفاً موضوع موردنظر خود را انتخاب کنید.\n\nما تلاش می‌کنیم در کوتاه‌ترین زمان ممکن به درخواست شما رسیدگی کنیم.', [
+  queue(id, 'مرکز پشتیبانی YAS BUILD\n\nبرای مشاهده راهنما، موضوع خود را انتخاب کنید؛ یا درخواست جدید ثبت و وضعیت آن را پیگیری کنید.', [
     ...Object.entries(categories).filter(([key]) => key !== 'other').map(([key,label]) => [button(label,'faqcat:'+key)]),
     [button('سؤالات متداول','faq')], [button('ثبت درخواست جدید','new')], [button('ارتباط با پشتیبانی انسانی','new')], [button('پیگیری درخواست','tickets')]
   ]);
@@ -46,9 +47,16 @@ function faqs(id, category) {
   const rows = category ? query('SELECT * FROM faq WHERE active=1 AND category=? ORDER BY id LIMIT 50',category) : query('SELECT * FROM faq WHERE active=1 ORDER BY id LIMIT 50');
   queue(id, rows.length ? 'سؤال خود را انتخاب کنید:' : 'هنوز پاسخ تأییدشده‌ای در این بخش ثبت نشده است. می‌توانید درخواست خود را ثبت کنید.', [...rows.map(item => [button(item.question,'answer:'+item.id)]), [button('ثبت درخواست','new')], back]);
 }
-function ticketList(id, isAdmin = false, status = '') {
-  const rows = isAdmin ? (status ? query('SELECT * FROM tickets WHERE status=? ORDER BY id DESC LIMIT 30',status) : query('SELECT * FROM tickets ORDER BY id DESC LIMIT 30')) : query('SELECT * FROM tickets WHERE user_id=? ORDER BY id DESC LIMIT 30',id);
-  queue(id, rows.length ? 'درخواست موردنظر را انتخاب کنید:' : 'درخواستی در این بخش وجود ندارد.', [...rows.map(t => [button('#'+t.id+' · '+(states[t.status] || t.status), 'ticket:'+t.id)]), isAdmin ? [button('بازگشت به مدیریت','admin')] : back]);
+function ticketList(id, isAdmin = false, status = '', page = 0) {
+  page = Number.isSafeInteger(page) && page >= 0 ? Math.min(page, 100000) : 0;
+  const where = isAdmin ? (status ? 'WHERE status=?' : '') : 'WHERE user_id=?';
+  const args = isAdmin ? (status ? [status] : []) : [id];
+  const rows = query(`SELECT * FROM tickets ${where} ORDER BY id DESC LIMIT 11 OFFSET ?`, ...args, page * 10);
+  const navigation = [];
+  const prefix = isAdmin ? 'list:'+(status || 'all')+':' : 'tickets:';
+  if (page > 0) navigation.push(button('صفحه قبل',prefix+(page-1)));
+  if (rows.length > 10) navigation.push(button('صفحه بعد',prefix+(page+1)));
+  queue(id, (rows.length ? 'درخواست موردنظر را انتخاب کنید:' : 'درخواستی در این بخش وجود ندارد.')+'\nصفحه '+(page+1), [...rows.slice(0,10).map(t => [button('#'+t.id+' · '+(states[t.status] || t.status), 'ticket:'+t.id)]), ...(navigation.length ? [navigation] : []), isAdmin ? [button('بازگشت به مدیریت','admin')] : back]);
 }
 function showTicket(id, ticketId) {
   const ticket = one('SELECT * FROM tickets WHERE id=?',ticketId);
@@ -83,6 +91,8 @@ function fileFrom(message) {
 }
 function processCallback(id, data) {
   const [action, arg, extra] = data.split(':');
+  const numericActions = ['answer','ticket','reply','status','faqitem','faqtoggle','faqedit','faqdeleteconfirm','faqdelete'];
+  if (numericActions.includes(action) && (!/^\d+$/.test(arg || '') || !Number.isSafeInteger(Number(arg)) || Number(arg) <= 0)) return queue(id,'درخواست نامعتبر است.',[back]);
   if (action === 'home') return home(id);
   if (action === 'faq') return faqs(id);
   if (action === 'faqcat' && categories[arg]) return faqs(id,arg);
@@ -103,17 +113,18 @@ function processCallback(id, data) {
     notify(one('SELECT * FROM tickets WHERE id=?',ticketId),state.body);
     return;
   }
-  if (action === 'tickets') return ticketList(id);
+  if (action === 'tickets') { setState(id,{}); return ticketList(id,false,'',Number(arg || 0)); }
   if (action === 'ticket') return showTicket(id,Number(arg));
   if (action === 'reply') { const ticket=one('SELECT * FROM tickets WHERE id=?',Number(arg)); if (!ticket || (id !== admin && ticket.user_id !== id) || (id !== admin && ticket.status === 'closed')) return queue(id,'ارسال پیام برای این درخواست امکان‌پذیر نیست.'); setState(id,{mode:'reply',ticket:ticket.id}); return queue(id,'پیام یا فایل خود را بفرستید.',[back]); }
-  if (action === 'admin') return adminMenu(id);
+  if (action === 'admin') { if (id === admin) setState(id,{}); return adminMenu(id); }
   if (id !== admin) return queue(id,'دسترسی مجاز نیست.');
-  if (action === 'list') return ticketList(id,true,arg === 'all' ? '' : arg);
-  if (action === 'status' && states[extra]) { run('UPDATE tickets SET status=? WHERE id=?',extra,Number(arg)); return showTicket(id,Number(arg)); }
+  if (action === 'list' && (arg === 'all' || states[arg])) { setState(id,{}); return ticketList(id,true,arg === 'all' ? '' : arg,Number(extra || 0)); }
+  if (action === 'status' && states[extra]) { const ticket=one('SELECT * FROM tickets WHERE id=?',Number(arg)); if (!ticket) return queue(id,'درخواست پیدا نشد.'); if (ticket.status !== extra) { run('UPDATE tickets SET status=? WHERE id=?',extra,ticket.id); queue(ticket.user_id,`وضعیت درخواست #${ticket.id} به «${states[extra]}» تغییر کرد.`,[[button('مشاهده درخواست','ticket:'+ticket.id)]]); } return showTicket(id,ticket.id); }
   if (action === 'search') { setState(id,{mode:'search'}); return queue(id,'شماره درخواست را وارد کنید.',[back]); }
   if (action === 'stats') { const counts=query('SELECT status,COUNT(*) AS count FROM tickets GROUP BY status'); return queue(id,'آمار درخواست‌ها:\n'+Object.entries(states).map(([key,label])=>label+': '+(counts.find(c=>c.status===key)?.count || 0)).join('\n'),[[button('بازگشت به مدیریت','admin')]]); }
-  if (action === 'managefaq') { const items=query('SELECT * FROM faq ORDER BY id DESC LIMIT 40'); return queue(id,'مدیریت سؤالات متداول:',[[button('افزودن سؤال','faqadd')],...items.map(f=>[button((f.active?'فعال: ':'غیرفعال: ')+f.question,'faqitem:'+f.id)]),[button('بازگشت به مدیریت','admin')]]); }
-  if (action === 'faqitem') { const item=one('SELECT * FROM faq WHERE id=?',Number(arg)); if (!item) return queue(id,'سؤال پیدا نشد.'); return queue(id,item.question+'\n\n'+item.answer,[[button(item.active?'غیرفعال کردن':'فعال کردن','faqtoggle:'+item.id)],[button('ویرایش سؤال و پاسخ','faqedit:'+item.id)],[button('حذف سؤال','faqdeleteconfirm:'+item.id)],[button('بازگشت','managefaq')]]); }
+  if (action === 'managefaq') { setState(id,{}); const items=query('SELECT * FROM faq ORDER BY id DESC LIMIT 40'); return queue(id,'مدیریت سؤالات متداول:',[[button('افزودن سؤال','faqadd')],...items.map(f=>[button((f.active?'فعال: ':'غیرفعال: ')+f.question,'faqitem:'+f.id)]),[button('بازگشت به مدیریت','admin')]]); }
+  if (action === 'faqitem') { const item=one('SELECT * FROM faq WHERE id=?',Number(arg)); if (!item) return queue(id,'سؤال پیدا نشد.'); return queue(id,item.question+'\n\n'+item.answer+'\n\nعبارت‌های مشابه: '+(item.keywords || 'ثبت نشده'),[[button(item.active?'غیرفعال کردن':'فعال کردن','faqtoggle:'+item.id)],[button('ویرایش سؤال و پاسخ','faqedit:'+item.id)],[button('ویرایش عبارت‌های مشابه','faqaliases:'+item.id)],[button('حذف سؤال','faqdeleteconfirm:'+item.id)],[button('بازگشت','managefaq')]]); }
+  if (action === 'faqaliases') { if (!/^\d+$/.test(arg || '') || !one('SELECT id FROM faq WHERE id=?',Number(arg))) return queue(id,'سؤال پیدا نشد.'); setState(id,{mode:'faqaliases',faq:Number(arg)}); return queue(id,'عبارت‌های مشابه را هر کدام در یک خط بنویسید. برای پاک کردن همه، فقط خط تیره (-) بفرستید.',[[button('انصراف','managefaq')]]); }
   if (action === 'faqtoggle') { run('UPDATE faq SET active=1-active WHERE id=?',Number(arg)); return processCallback(id,'managefaq'); }
   if (action === 'faqedit') { if (!one('SELECT id FROM faq WHERE id=?',Number(arg))) return queue(id,'سؤال پیدا نشد.'); setState(id,{mode:'faqeditquestion',faq:Number(arg)}); return queue(id,'متن جدید سؤال را بفرستید.',[[button('انصراف','managefaq')]]); }
   if (action === 'faqdeleteconfirm') return queue(id,'این سؤال حذف شود؟',[[button('بله، حذف شود','faqdelete:'+Number(arg))],[button('انصراف','managefaq')]]);
@@ -126,13 +137,14 @@ function processMessage(id, message) {
   if (text === '/myid') return queue(id,'شناسه عددی شما: '+id);
   if (text === '/start') return home(id);
   if (text === '/ticket') return ticketList(id);
-  if (text === '/admin') return adminMenu(id);
+  if (text === '/admin') { if (id === admin) setState(id,{}); return adminMenu(id); }
   const state=getState(id);
-  if (state.mode === 'search' && id === admin) { setState(id,{}); return showTicket(id,Number(text.replace('#',''))); }
+  if (state.mode === 'search' && id === admin) { const digits=text.replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/^#/, ''); if (!/^\d+$/.test(digits) || !Number.isSafeInteger(Number(digits)) || Number(digits) <= 0) return queue(id,'شماره درخواست را به صورت عدد وارد کنید.',[[button('انصراف','admin')]]); setState(id,{}); return showTicket(id,Number(digits)); }
   if (state.mode === 'faqquestion' && id === admin && text) { setState(id,{...state,mode:'faqanswer',question:text.slice(0,200)}); return queue(id,'پاسخ تأییدشده را بفرستید.'); }
   if (state.mode === 'faqanswer' && id === admin && text) { run('INSERT INTO faq(category,question,answer) VALUES(?,?,?)',state.category,state.question,text.slice(0,3000)); setState(id,{}); queue(id,'سؤال ثبت شد.'); return processCallback(id,'managefaq'); }
   if (state.mode === 'faqeditquestion' && id === admin && text) { setState(id,{...state,mode:'faqeditanswer',question:text.slice(0,200)}); return queue(id,'متن جدید پاسخ را بفرستید.'); }
   if (state.mode === 'faqeditanswer' && id === admin && text) { run('UPDATE faq SET question=?,answer=? WHERE id=?',state.question,text.slice(0,3000),state.faq); setState(id,{}); queue(id,'سؤال و پاسخ ویرایش شد.'); return processCallback(id,'managefaq'); }
+  if (state.mode === 'faqaliases' && id === admin && text) { const aliases=text === '-' ? [] : [...new Set(text.split('\n').map(normalize).filter(Boolean))]; if (aliases.length > 20 || aliases.some(alias=>alias.length > 100 || alias.includes('|'))) return queue(id,'حداکثر ۲۰ عبارت، هر کدام حداکثر ۱۰۰ نویسه و بدون علامت | وارد کنید.'); run('UPDATE faq SET keywords=? WHERE id=?',aliases.join('|'),state.faq); setState(id,{}); queue(id,'عبارت‌های مشابه ذخیره شدند.'); return processCallback(id,'faqitem:'+state.faq); }
   const file=fileFrom(message);
   if (file?.error) return queue(id,'حجم فایل باید حداکثر ۲۰ مگابایت باشد.');
   if ((message.document || message.photo) && !file?.file_id) return queue(id,'فایل قابل دریافت نیست. دوباره تلاش کنید.');
@@ -157,8 +169,8 @@ function processMessage(id, message) {
     return;
   }
   if (text) {
-    const normalized=text.toLocaleLowerCase('fa').replace(/\s+/g,' ');
-    const matches=query('SELECT * FROM faq WHERE active=1').filter(f=>f.question.toLocaleLowerCase('fa')===normalized || f.keywords.split('|').some(k=>k.trim() && k.trim().toLocaleLowerCase('fa')===normalized));
+    const normalized=normalize(text);
+    const matches=query('SELECT * FROM faq WHERE active=1').filter(f=>normalize(f.question)===normalized || f.keywords.split('|').some(k=>k.trim() && normalize(k)===normalized));
     if (matches.length === 1) return queue(id,matches[0].answer,[[button('سؤالات متداول','faq')],[button('ثبت درخواست','new')],back]);
   }
   queue(id,'برای این سؤال پاسخ تأییدشده‌ای پیدا نشد. می‌توانید درخواست ثبت کنید.',[[button('ثبت درخواست','new')],[button('سؤالات متداول','faq')],back]);
